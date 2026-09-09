@@ -1,0 +1,668 @@
+{
+  "meta": { "lang": "en", "dir": "ltr" },
+  "ui": {
+    "pageTitle": "Library of accessible UI elements",
+    "tagline": "Working implementations you can test live with a screen reader, with reference code and the WCAG points to tick during your audits. 29 components, offline.",
+    "skipToSearch": "Skip to search",
+    "skipToContent": "Skip to content",
+    "searchLabel": "Search for a component",
+    "searchPlaceholder": "Search for a component (accordion, table, modal, alert…)",
+    "searchHint": "The list filters as you type. Enter jumps to the first result; the number of results is announced.",
+    "noResults": "No component matches your search.",
+    "filtersLabel": "Filter by category",
+    "filterAll": "All",
+    "tocLabel": "Most-viewed components",
+    "seeCode": "View code",
+    "checksSummary": "Points to check",
+    "refs": "References",
+    "criterionName": "WCAG criterion",
+    "themeLabel": "Theme",
+    "themeSystem": "System",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "langToggle": "Français",
+    "reportModeToggle": "Report Mode",
+    "reportPanelTitle": "Audit report",
+    "resultCount": "{n} result(s)",
+    "resultCountFor": "{n} result(s) for “{q}”",
+    "reportModeOn": "Report mode on: tick the components to include in the appendix.",
+    "reportModeOff": "Report mode off.",
+    "includeInReport": "Include this component in the report",
+    "reportCtlLegend": "Audit report — {name}",
+    "zoneLabel": "Area concerned on the audited site",
+    "zonePlaceholder": "e.g. pricing table, Offers page",
+    "noteLabel": "Note / suggested fix",
+    "notePlaceholder": "Details of the finding…",
+    "reportClient": "Client / audit name",
+    "reportUrl": "URL of the audited site",
+    "reportCount": "{components} component(s) · {issues} non-conformity(ies)",
+    "exportJson": "Export as JSON",
+    "exportCsv": "Export as CSV",
+    "exportPdf": "Export as PDF",
+    "reportClear": "Clear / new audit",
+    "reportClearConfirm": "Clear every ticked box, area, note and the report header?",
+    "reportCleared": "Report cleared.",
+    "pointNotMet": "Point not met",
+    "printAnnexTitle": "Appendix — Library of accessible UI elements",
+    "printClient": "Client",
+    "printUrl": "URL",
+    "printDate": "Date",
+    "printZone": "Area",
+    "printNote": "Note",
+    "printNonConf": "Points not met",
+    "printNothing": "No component ticked.",
+    "exportAuditor": "Findings → Auditor (JSON)",
+    "exportAuditorHint": "One finding per ticked WCAG box. The JSON is downloaded and copied to the clipboard: paste it straight into Vesper Auditor's import field, where it still needs review and completion.",
+    "exportAuditorDone": "{n} finding(s) exported for Vesper Auditor.",
+    "exportAuditorCopied": "JSON also copied to the clipboard.",
+    "exportAuditorCopyFail": "Clipboard copy unavailable here: use the downloaded file.",
+    "exportAuditorEmpty": "No WCAG box ticked: nothing to send to Auditor."
+  },
+  "categories": {
+    "navigation": "Navigation",
+    "divulgation": "Disclosure",
+    "formulaires": "Forms",
+    "controles": "Controls",
+    "surcouches": "Overlays",
+    "retours": "Feedback",
+    "donnees": "Data",
+    "medias": "Media"
+  },
+  "toc": { "label": "Most-viewed components" },
+  "components": [
+    {
+      "id": "skiplink",
+      "category": "navigation",
+      "name": "Skip link",
+      "terms": "skiplink skip link skip to content bypass jump",
+      "description": "The first focusable element on the page, invisible until it receives focus. Lets people skip repeated blocks. The one on this page is a live example: press Tab from the very start of the document.",
+      "checks": [
+        { "sc": "2.4.1", "text": "A mechanism is available to bypass blocks of repeated content" },
+        { "sc": "2.4.3", "text": "The link is the first focusable element in the document" },
+        { "sc": "2.4.7", "text": "It becomes visible on focus (neither <code>display:none</code> nor <code>visibility:hidden</code>)" },
+        { "sc": "2.4.3", "text": "The target has <code>tabindex=\"-1\"</code> so it can actually receive focus" }
+      ],
+      "snippet": "<a href=\"#main\" class=\"skip-link\">Skip to content</a>\n...\n<main id=\"main\" tabindex=\"-1\">…</main>\n\n/* Visible on focus only, never display:none */\n.skip-link { position:absolute; left:8px; top:-60px; transition:top .15s; }\n.skip-link:focus { top:0; }",
+      "refs": [
+        { "label": "APG", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/" },
+        { "label": "Cauldron SkipLink", "url": "https://cauldron.dequelabs.com/components/SkipLink" }
+      ]
+    },
+    {
+      "id": "tabs",
+      "category": "navigation",
+      "name": "Tabs",
+      "terms": "tabs tablist tabpanel tabbed",
+      "description": "Automatic activation: moving focus with the arrow keys also selects the tab. Only one tab is in the tab order (roving tabindex).",
+      "checks": [
+        { "sc": "1.3.1", "text": "<code>tablist</code> / <code>tab</code> / <code>tabpanel</code> correctly nested and wired together" },
+        { "sc": "4.1.2", "text": "<code>aria-selected</code> reflects the active tab in real time" },
+        { "sc": "2.1.1", "text": "Left/right arrows move between tabs" },
+        { "sc": "2.4.3", "text": "Only one tab has <code>tabindex=\"0\"</code> — Tab does not step through every tab" },
+        { "sc": "2.4.7", "text": "Visible focus on the active tab" }
+      ],
+      "snippet": "<div role=\"tablist\" aria-label=\"…\">\n  <button role=\"tab\" id=\"t1\" aria-selected=\"true\"  aria-controls=\"p1\" tabindex=\"0\">Module 1</button>\n  <button role=\"tab\" id=\"t2\" aria-selected=\"false\" aria-controls=\"p2\" tabindex=\"-1\">Module 2</button>\n</div>\n<div role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">…</div>\n<div role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" hidden>…</div>\n\nfunction selectTab(tab) {\n  tabs.forEach(t => { t.setAttribute('aria-selected','false'); t.tabIndex = -1; });\n  tab.setAttribute('aria-selected','true'); tab.tabIndex = 0; tab.focus();\n  panels.forEach(p => p.hidden = p.id !== tab.getAttribute('aria-controls'));\n}",
+      "refs": [
+        { "label": "APG Tabs", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" },
+        { "label": "Cauldron Tabs", "url": "https://cauldron.dequelabs.com/components/Tabs" }
+      ]
+    },
+    {
+      "id": "breadcrumb",
+      "category": "navigation",
+      "name": "Breadcrumb",
+      "terms": "breadcrumb trail path navigation",
+      "description": "Shows the position within the site hierarchy. The <code>nav</code> must be named and the current page marked with <code>aria-current=\"page\"</code>.",
+      "checks": [
+        { "sc": "1.3.1", "text": "Ordered-list structure inside a named <code>&lt;nav&gt;</code>" },
+        { "sc": "4.1.2", "text": "The current page carries <code>aria-current=\"page\"</code>" },
+        { "sc": "1.3.1", "text": "Visual separators are CSS, not read by the screen reader" },
+        { "sc": "2.4.8", "text": "The trail reflects the real position in the hierarchy" }
+      ],
+      "snippet": "<nav aria-label=\"Breadcrumb\">\n  <ol>\n    <li><a href=\"/\">Home</a></li>\n    <li><a href=\"/audits\">Audits</a></li>\n    <li><a href=\"/audits/a\" aria-current=\"page\">Client A</a></li>\n  </ol>\n</nav>\n\n/* The separator is decorative: in CSS, never in the text */\nli + li::before { content: \"/\"; margin: 0 .5em; }",
+      "refs": [
+        { "label": "APG Breadcrumb", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/" },
+        { "label": "Cauldron Breadcrumb", "url": "https://cauldron.dequelabs.com/components/Breadcrumb" }
+      ]
+    },
+    {
+      "id": "navtree",
+      "category": "navigation",
+      "name": "Hierarchical navigation",
+      "terms": "hierarchical navigation dropdown submenu expand collapse disclosure nav",
+      "description": "A multi-level site menu. Distinct from the application <em>menu</em> widget: here the items are real links, so Tab navigation must stay natural.",
+      "checks": [
+        { "sc": "4.1.2", "text": "The submenu trigger is a <code>&lt;button&gt;</code> with <code>aria-expanded</code>" },
+        { "sc": "2.1.1", "text": "Submenus open with the keyboard, not on hover only" },
+        { "sc": "1.3.1", "text": "Hierarchy expressed with nested lists" },
+        { "sc": "2.4.3", "text": "Consistent tab order: a closed submenu is not reachable" },
+        { "sc": "4.1.2", "text": "The current-page link carries <code>aria-current=\"page\"</code>" }
+      ],
+      "snippet": "<nav aria-label=\"Site navigation\">\n  <ul>\n    <li><a href=\"/\">Home</a></li>\n    <li>\n      <button aria-expanded=\"false\" aria-controls=\"sub1\">Services</button>\n      <ul id=\"sub1\" hidden>\n        <li><a href=\"/audits\">Audits</a></li>\n      </ul>\n    </li>\n  </ul>\n</nav>",
+      "refs": [
+        { "label": "APG Disclosure Navigation", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/" },
+        { "label": "Cauldron NavBar", "url": "https://cauldron.dequelabs.com/components/NavBar" }
+      ]
+    },
+    {
+      "id": "pagination",
+      "category": "navigation",
+      "name": "Pagination",
+      "terms": "pagination pages next previous",
+      "description": "Navigation between pages of results. The active page must be announced, not just highlighted visually.",
+      "checks": [
+        { "sc": "4.1.2", "text": "The current page carries <code>aria-current=\"page\"</code>" },
+        { "sc": "2.4.4", "text": "The ‹ › arrows have an explicit accessible name (“Previous page”)" },
+        { "sc": "1.4.1", "text": "The active state is not signalled by colour alone" },
+        { "sc": "2.5.5", "text": "Click targets are large enough (24×24 px minimum at AA)" }
+      ],
+      "snippet": "<nav aria-label=\"Results pagination\">\n  <ul>\n    <li><a href=\"?p=1\" aria-label=\"Previous page\">‹</a></li>\n    <li><a href=\"?p=2\" aria-current=\"page\"\n           aria-label=\"Page 2, current page\">2</a></li>\n  </ul>\n</nav>",
+      "refs": [
+        { "label": "Cauldron Pagination", "url": "https://cauldron.dequelabs.com/components/Pagination" }
+      ]
+    },
+    {
+      "id": "stepper",
+      "category": "navigation",
+      "name": "Steps (stepper)",
+      "terms": "stepper steps progress multi-step form wizard",
+      "description": "Progress through a multi-step flow. The current step and completed steps must be announced in text, not only with a coloured dot.",
+      "checks": [
+        { "sc": "4.1.2", "text": "The current step carries <code>aria-current=\"step\"</code>" },
+        { "sc": "1.4.1", "text": "Each step's state is also given in text, not colour alone" },
+        { "sc": "1.3.1", "text": "Ordered-list structure inside a named <code>&lt;nav&gt;</code>" },
+        { "sc": "1.1.1", "text": "Decorative dots are set to <code>aria-hidden</code>" }
+      ],
+      "snippet": "<nav aria-label=\"Audit progress\">\n  <ol>\n    <li>Scoping <span class=\"visually-hidden\">(step completed)</span></li>\n    <li aria-current=\"step\">Testing\n      <span class=\"visually-hidden\">(current step)</span></li>\n    <li>Reporting <span class=\"visually-hidden\">(upcoming step)</span></li>\n  </ol>\n</nav>",
+      "refs": [
+        { "label": "Cauldron Stepper", "url": "https://cauldron.dequelabs.com/components/Stepper" }
+      ]
+    },
+    {
+      "id": "accordion",
+      "category": "divulgation",
+      "name": "Accordion",
+      "terms": "accordion single select panel collapsible",
+      "description": "Clickable headers that show or hide a panel. Only one panel open at a time here.",
+      "checks": [
+        { "sc": "1.3.1", "text": "The open/closed state is exposed with <code>aria-expanded</code>, not just visually" },
+        { "sc": "2.1.1", "text": "Enter and Space open and close the panel" },
+        { "sc": "2.1.1", "text": "Up/Down arrows move focus between headers (Home/End at the ends)" },
+        { "sc": "4.1.2", "text": "Each header is a real <code>&lt;button&gt;</code>, never a clickable <code>div</code>" },
+        { "sc": "1.3.1", "text": "Headers use heading elements at a consistent level" }
+      ],
+      "snippet": "<h3>\n  <button aria-expanded=\"true\" aria-controls=\"panel-1\" id=\"header-1\">Title</button>\n</h3>\n<div id=\"panel-1\" role=\"region\" aria-labelledby=\"header-1\">…</div>\n\n/* Up/Down arrows between headers, Home/End at the ends */\nbtn.addEventListener('keydown', e => {\n  if (e.key === 'ArrowDown') headers[i + 1]?.focus();\n  if (e.key === 'ArrowUp')   headers[i - 1]?.focus();\n});",
+      "refs": [
+        { "label": "APG Accordion", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" },
+        { "label": "Cauldron Accordion", "url": "https://cauldron.dequelabs.com/components/Accordion" }
+      ]
+    },
+    {
+      "id": "disclosure",
+      "category": "divulgation",
+      "name": "Expand / Collapse (disclosure)",
+      "terms": "disclosure expand collapse details summary show hide",
+      "description": "A single button that reveals content. The native <code>&lt;details&gt;</code> version is accessible without a line of JavaScript — prefer it whenever possible.",
+      "checks": [
+        { "sc": "4.1.2", "text": "<code>aria-expanded</code> reflects the real state on every toggle" },
+        { "sc": "2.1.1", "text": "Trigger operable with the keyboard (a <code>&lt;button&gt;</code> is, natively)" },
+        { "sc": "1.3.1", "text": "<code>aria-controls</code> links the button to the revealed area" },
+        { "sc": "2.4.7", "text": "Visible focus on the trigger" }
+      ],
+      "snippet": "<!-- Native: nothing to code -->\n<details>\n  <summary>Title</summary>\n  <p>Content</p>\n</details>\n\n<!-- ARIA equivalent if native does not fit -->\n<button aria-expanded=\"false\" aria-controls=\"p1\">Title</button>\n<div id=\"p1\" hidden>Content</div>",
+      "refs": [
+        { "label": "APG Disclosure", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/" },
+        { "label": "Cauldron ExpandCollapsePanel", "url": "https://cauldron.dequelabs.com/components/ExpandCollapsePanel" }
+      ]
+    },
+    {
+      "id": "textfield",
+      "category": "formulaires",
+      "name": "Text field",
+      "terms": "text field input label hint error",
+      "description": "The basis of every form: a linked <code>label</code>, a hint linked with <code>aria-describedby</code>, and an error message announced without stealing focus.",
+      "checks": [
+        { "sc": "3.3.2", "text": "A visible <code>&lt;label&gt;</code> linked with <code>for</code>/<code>id</code>" },
+        { "sc": "1.3.5", "text": "<code>autocomplete</code> set on recognisable fields" },
+        { "sc": "3.3.1", "text": "The error is described in text, not just a red border" },
+        { "sc": "4.1.2", "text": "<code>aria-invalid</code> and <code>aria-describedby</code> point to the real message" },
+        { "sc": "3.3.3", "text": "The message suggests the fix, not just the failure" },
+        { "sc": "1.4.1", "text": "The requirement is not signalled by colour or an asterisk alone" }
+      ],
+      "snippet": "<label for=\"mail\">Email address\n  <span aria-hidden=\"true\">*</span>\n  <span class=\"visually-hidden\">(required)</span>\n</label>\n<p id=\"help\">Expected format: name@domain.com</p>\n<input type=\"email\" id=\"mail\" required autocomplete=\"email\"\n       aria-describedby=\"help err\" aria-invalid=\"false\">\n<p id=\"err\" role=\"alert\"></p>\n\n/* On error */\ninput.setAttribute('aria-invalid', 'true');\nerr.textContent = 'Invalid email address: the @ is missing.';",
+      "refs": [
+        { "label": "Cauldron TextField", "url": "https://cauldron.dequelabs.com/components/TextField" },
+        { "label": "Cauldron FieldWrap", "url": "https://cauldron.dequelabs.com/components/FieldWrap" }
+      ]
+    },
+    {
+      "id": "checkbox",
+      "category": "formulaires",
+      "name": "Checkbox",
+      "terms": "checkbox tri-state indeterminate mixed",
+      "description": "The native checkbox is accessible by default. The three-state version (parent partially checked) needs <code>indeterminate</code> in JavaScript, which automatically exposes <code>aria-checked=\"mixed\"</code>.",
+      "checks": [
+        { "sc": "1.3.1", "text": "A group of related checkboxes inside a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>" },
+        { "sc": "4.1.2", "text": "The mixed state goes through <code>indeterminate</code>, not an image" },
+        { "sc": "3.3.2", "text": "Each box has a linked label (wrapping or <code>for</code>/<code>id</code>)" },
+        { "sc": "2.1.1", "text": "Space checks and unchecks" },
+        { "sc": "2.5.5", "text": "The click target includes the label and is large enough" }
+      ],
+      "snippet": "<fieldset>\n  <legend>Modules to validate</legend>\n  <label><input type=\"checkbox\" id=\"all\"> All modules</label>\n  <label><input type=\"checkbox\" class=\"child\"> Module 1</label>\n</fieldset>\n\n/* Mixed state: indeterminate exposes aria-checked=\"mixed\" */\nconst n = [...children].filter(c => c.checked).length;\nall.checked = n === children.length;\nall.indeterminate = n > 0 && n < children.length;",
+      "refs": [
+        { "label": "APG Checkbox", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/" },
+        { "label": "Cauldron Checkbox", "url": "https://cauldron.dequelabs.com/components/Checkbox" }
+      ]
+    },
+    {
+      "id": "radio",
+      "category": "formulaires",
+      "name": "Radio button group",
+      "terms": "radio group radio button fieldset legend",
+      "description": "Without <code>fieldset</code> and <code>legend</code>, a screen reader user hears the options without ever hearing the question. It is the most common defect on this component.",
+      "checks": [
+        { "sc": "1.3.1", "text": "<code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> carry the group's question" },
+        { "sc": "4.1.2", "text": "All options share the same <code>name</code> attribute" },
+        { "sc": "2.1.1", "text": "Arrow keys move within the group (native)" },
+        { "sc": "2.4.3", "text": "The group counts as a single tab stop" },
+        { "sc": "3.3.2", "text": "Each option has a linked label" }
+      ],
+      "snippet": "<fieldset>\n  <legend>Target conformance level</legend>\n  <label><input type=\"radio\" name=\"lvl\" value=\"a\">  Level A</label>\n  <label><input type=\"radio\" name=\"lvl\" value=\"aa\"> Level AA</label>\n</fieldset>\n\n<!-- Native radios already handle: arrow keys to navigate,\n     a single entry point in the tab order. -->",
+      "refs": [
+        { "label": "APG Radio Group", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/" },
+        { "label": "Cauldron RadioGroup", "url": "https://cauldron.dequelabs.com/components/RadioGroup" }
+      ]
+    },
+    {
+      "id": "select",
+      "category": "formulaires",
+      "name": "Select list",
+      "terms": "select listbox dropdown option",
+      "description": "The native <code>&lt;select&gt;</code> is accessible, familiar to everyone, and handles keyboard, touch and screen readers on its own. Only replace it with an ARIA <code>listbox</code> if a visual constraint truly requires it.",
+      "checks": [
+        { "sc": "3.3.2", "text": "A <code>&lt;label&gt;</code> linked to the <code>&lt;select&gt;</code>" },
+        { "sc": "1.3.1", "text": "Groupings expressed with <code>&lt;optgroup&gt;</code>, not styling" },
+        { "sc": "3.2.2", "text": "Changing the value does not trigger unexpected navigation" },
+        { "sc": "4.1.2", "text": "If a custom ARIA listbox replaces the native one: <code>aria-activedescendant</code>, arrow keys and Escape must be reproduced" }
+      ],
+      "snippet": "<label for=\"ref\">Standard applied</label>\n<select id=\"ref\">\n  <option>RGAA 4.1</option>\n  <option selected>WCAG 2.2 AA</option>\n</select>\n\n<!-- Many groups: optgroup, not a bold option -->\n<optgroup label=\"Europe\">\n  <option>EN 301 549</option>\n</optgroup>",
+      "refs": [
+        { "label": "APG Listbox", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/" },
+        { "label": "Cauldron Select", "url": "https://cauldron.dequelabs.com/components/Select" }
+      ]
+    },
+    {
+      "id": "combobox",
+      "category": "formulaires",
+      "name": "Combobox / predictive text",
+      "terms": "combobox autocomplete predictive text typeahead filter",
+      "description": "An input that filters a list. <code>aria-activedescendant</code> follows the option highlighted with the keyboard <em>without</em> moving real focus out of the input.",
+      "checks": [
+        { "sc": "4.1.2", "text": "<code>aria-expanded</code>, <code>aria-controls</code> and <code>aria-activedescendant</code> kept up to date" },
+        { "sc": "2.1.1", "text": "Up/Down arrows navigate without moving focus out of the input" },
+        { "sc": "4.1.3", "text": "The number of filtered results is announced (<code>role=\"status\"</code>)" },
+        { "sc": "2.1.1", "text": "Escape closes the list without clearing the input" },
+        { "sc": "1.3.1", "text": "<code>combobox</code> / <code>listbox</code> / <code>option</code> correctly nested" }
+      ],
+      "snippet": "<input role=\"combobox\" aria-expanded=\"false\" aria-controls=\"list\"\n       aria-autocomplete=\"list\" aria-activedescendant=\"\">\n<ul role=\"listbox\" id=\"list\">\n  <li role=\"option\" id=\"opt-0\">RGAA</li>\n</ul>\n<div role=\"status\" class=\"visually-hidden\"></div>\n\nfunction setActive(i) {\n  input.setAttribute('aria-activedescendant', options[i].id);\n  /* focus stays in the input: only aria-activedescendant changes */\n}",
+      "refs": [
+        { "label": "APG Combobox", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/" },
+        { "label": "Cauldron Combobox", "url": "https://cauldron.dequelabs.com/components/Combobox" }
+      ]
+    },
+    {
+      "id": "searchfield",
+      "category": "formulaires",
+      "name": "Search field",
+      "terms": "search searchfield magnifier query",
+      "description": "A search field is still a form field: it needs a label, even when the design shows only a magnifier icon. The number of results must be announced.",
+      "checks": [
+        { "sc": "3.3.2", "text": "A linked label, even if visually hidden (never a bare placeholder)" },
+        { "sc": "4.1.3", "text": "The number of results is announced by a <code>role=\"status\"</code> region" },
+        { "sc": "1.3.6", "text": "The area is identified with <code>role=\"search\"</code>" },
+        { "sc": "4.1.2", "text": "The submit button has an explicit accessible name" }
+      ],
+      "snippet": "<div role=\"search\">\n  <label for=\"q\">Search an audit</label>\n  <input type=\"search\" id=\"q\" aria-describedby=\"status\">\n  <button>Search</button>\n  <p id=\"status\" role=\"status\"></p>\n</div>\n\n/* After search */\nstatus.textContent = n + ' result(s) found.';",
+      "refs": [
+        { "label": "Cauldron SearchField", "url": "https://cauldron.dequelabs.com/components/SearchField" }
+      ]
+    },
+    {
+      "id": "button",
+      "category": "controles",
+      "name": "Button",
+      "terms": "button icon",
+      "description": "The native <code>&lt;button&gt;</code> is focusable, keyboard-operable (Enter and Space) and exposes its role without a line of ARIA. A <code>div</code> with <code>role=\"button\"</code> forces you to recode everything — and it is almost always incomplete.",
+      "checks": [
+        { "sc": "4.1.2", "text": "Native role exposed: prefer <code>&lt;button&gt;</code> over a <code>div</code> with <code>role</code>" },
+        { "sc": "2.1.1", "text": "Operable with both Enter and Space" },
+        { "sc": "4.1.2", "text": "Icon button: accessible name via <code>aria-label</code>, icon set to <code>aria-hidden</code>" },
+        { "sc": "2.5.3", "text": "If visible text exists, the accessible name contains it verbatim" },
+        { "sc": "2.4.7", "text": "Visible focus, with enough contrast against the background" }
+      ],
+      "snippet": "<!-- Text button: nothing more to do -->\n<button type=\"button\">Save</button>\n\n<!-- Icon button: the icon is decorative, the name comes from aria-label -->\n<button type=\"button\" aria-label=\"Delete client A's audit\">\n  <span aria-hidden=\"true\">🗑</span>\n</button>\n\n<!-- AVOID: everything must be recoded (focus, Enter, Space, role) -->\n<div class=\"btn\" onclick=\"…\">Save</div>",
+      "refs": [
+        { "label": "APG Button", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/" },
+        { "label": "Cauldron Button", "url": "https://cauldron.dequelabs.com/components/Button" }
+      ]
+    },
+    {
+      "id": "toggle",
+      "category": "controles",
+      "name": "Toggle button",
+      "terms": "toggle pressed switch",
+      "description": "A button that stays pressed. <code>aria-pressed</code> exposes the state. For a switch-style setting, <code>role=\"switch\"</code> with <code>aria-checked</code> is clearer.",
+      "checks": [
+        { "sc": "4.1.2", "text": "<code>aria-pressed</code> (or <code>aria-checked</code> for a switch) updated on every toggle" },
+        { "sc": "1.4.1", "text": "The state is not signalled by colour alone: position, icon or text also carry it" },
+        { "sc": "4.1.2", "text": "The label does not change with the state — <code>aria-pressed</code> carries it" },
+        { "sc": "2.1.1", "text": "Operable with Enter and Space" }
+      ],
+      "snippet": "<!-- Toggle: aria-pressed -->\n<button aria-pressed=\"false\">Dark mode</button>\n\nbtn.addEventListener('click', () => {\n  const on = btn.getAttribute('aria-pressed') === 'true';\n  btn.setAttribute('aria-pressed', String(!on));\n});\n\n<!-- Switch: role=switch + aria-checked -->\n<button role=\"switch\" aria-checked=\"false\">Notifications</button>",
+      "refs": [
+        { "label": "APG Button (Toggle)", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/" },
+        { "label": "APG Switch", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/" }
+      ]
+    },
+    {
+      "id": "slider",
+      "category": "controles",
+      "name": "Slider",
+      "terms": "slider range value",
+      "description": "The native <code>&lt;input type=\"range\"&gt;</code> handles the keyboard on its own and exposes its values. A custom ARIA slider must reproduce <code>aria-valuenow</code>, <code>min</code>, <code>max</code> and, if the raw value is not meaningful, <code>aria-valuetext</code>.",
+      "checks": [
+        { "sc": "4.1.2", "text": "<code>aria-valuenow</code>, <code>aria-valuemin</code> and <code>aria-valuemax</code> kept up to date" },
+        { "sc": "1.3.1", "text": "<code>aria-valuetext</code> when the raw number is not meaningful (“Medium” rather than “2”)" },
+        { "sc": "2.1.1", "text": "Arrow keys to adjust, Home/End for the extremes" },
+        { "sc": "2.5.7", "text": "An alternative exists for people who cannot drag and drop" },
+        { "sc": "3.3.2", "text": "A linked label and the current value shown visually" }
+      ],
+      "snippet": "<label for=\"rate\">Target conformance rate</label>\n<input type=\"range\" id=\"rate\" min=\"0\" max=\"100\" step=\"5\" value=\"75\">\n<output for=\"rate\">75%</output>\n\n<!-- ARIA version if native does not fit -->\n<div role=\"slider\" tabindex=\"0\"\n     aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"75\"\n     aria-valuetext=\"75 percent\" aria-labelledby=\"lbl\"></div>",
+      "refs": [
+        { "label": "APG Slider", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/" },
+        { "label": "APG Slider (Multi-Thumb)", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/" }
+      ]
+    },
+    {
+      "id": "dialog",
+      "category": "surcouches",
+      "name": "Dialog (modal)",
+      "terms": "dialog modal popup window",
+      "description": "Focus trapped inside while the modal is open, Escape to close, focus returned to the trigger on close. The native <code>&lt;dialog&gt;</code> element does most of this work.",
+      "checks": [
+        { "sc": "2.4.3", "text": "Focus moves into the modal on open" },
+        { "sc": "2.1.2", "text": "Tab and Shift+Tab stay trapped, without a total lock (Escape works)" },
+        { "sc": "2.1.1", "text": "Escape closes the dialog" },
+        { "sc": "2.4.3", "text": "Focus returns to the trigger element on close" },
+        { "sc": "4.1.2", "text": "<code>aria-modal=\"true\"</code> and <code>aria-labelledby</code> to a real title" },
+        { "sc": "1.4.3", "text": "Contrast of the modal text checked over the backdrop" }
+      ],
+      "snippet": "<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"t\">\n  <h2 id=\"t\">Title</h2>\n</div>\n\nfunction open() {\n  lastFocused = document.activeElement;\n  dialog.hidden = false;\n  focusables[0].focus();\n  document.addEventListener('keydown', trap);\n}\nfunction trap(e) {\n  if (e.key === 'Escape') return close();\n  if (e.key !== 'Tab') return;\n  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }\n  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }\n}\nfunction close() { dialog.hidden = true; lastFocused.focus(); }",
+      "refs": [
+        { "label": "APG Dialog", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
+        { "label": "Cauldron Modal", "url": "https://cauldron.dequelabs.com/components/Modal" }
+      ]
+    },
+    {
+      "id": "drawer",
+      "category": "surcouches",
+      "name": "Drawer / side panel",
+      "terms": "drawer side panel bottom sheet offcanvas",
+      "description": "Same mechanics as a modal, applied to a side or bottom panel. The classic mistake: forgetting the focus trap because “it's not really a modal”.",
+      "checks": [
+        { "sc": "2.1.2", "text": "Focus stays in the drawer while it is open" },
+        { "sc": "2.1.1", "text": "Escape closes it" },
+        { "sc": "2.4.3", "text": "Focus returned to the trigger on close" },
+        { "sc": "4.1.2", "text": "The background is made inert (<code>inert</code>), not merely hidden visually" },
+        { "sc": "1.4.10", "text": "The content stays readable and usable at 320 px wide" }
+      ],
+      "snippet": "<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dt\" class=\"drawer\">\n  <h2 id=\"dt\">Filters</h2>\n</div>\n\n/* Same handling as the modal: focus trap, Escape,\n   focus return, and the background made inert. */\nbackground.setAttribute('inert', '');  /* makes the background inert */",
+      "refs": [
+        { "label": "APG Dialog", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
+        { "label": "Cauldron Drawer", "url": "https://cauldron.dequelabs.com/components/Drawer" }
+      ]
+    },
+    {
+      "id": "menu",
+      "category": "surcouches",
+      "name": "Action menu",
+      "terms": "menu action menu dropdown actions menubutton",
+      "description": "A button that opens a list of actions. Not to be confused with a navigation menu: here the items are <em>actions</em>, navigated with the arrow keys and not Tab.",
+      "checks": [
+        { "sc": "4.1.2", "text": "<code>aria-haspopup</code> and <code>aria-expanded</code> kept up to date on the trigger" },
+        { "sc": "2.1.1", "text": "Down arrow opens the menu and places focus on the first item" },
+        { "sc": "2.1.1", "text": "Escape closes it and returns focus to the button" },
+        { "sc": "2.4.3", "text": "Items have <code>tabindex=\"-1\"</code>: navigation with the arrow keys, not Tab" },
+        { "sc": "4.1.2", "text": "Do not use <code>role=\"menu\"</code> for plain site navigation" }
+      ],
+      "snippet": "<button aria-haspopup=\"true\" aria-expanded=\"false\" aria-controls=\"m\">Export</button>\n<ul role=\"menu\" id=\"m\" hidden>\n  <li role=\"none\"><button role=\"menuitem\" tabindex=\"-1\">PDF</button></li>\n</ul>\n\nbtn.addEventListener('keydown', e => {\n  if (e.key === 'ArrowDown') openMenu(items[0]);\n});\nmenu.addEventListener('keydown', e => {\n  if (e.key === 'Escape') closeMenu(true);   /* returns focus to the button */\n  if (e.key === 'Tab')    closeMenu(false);\n});",
+      "refs": [
+        { "label": "APG Menu Button", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/" },
+        { "label": "Cauldron ActionMenu", "url": "https://cauldron.dequelabs.com/components/ActionMenu" }
+      ]
+    },
+    {
+      "id": "tooltip",
+      "category": "surcouches",
+      "name": "Tooltip",
+      "terms": "tooltip contextual help popover",
+      "description": "Appears on hover <strong>and</strong> on keyboard focus, stays shown while the pointer or focus remains, closes with Escape. Never put essential information in it: touch has no hover.",
+      "checks": [
+        { "sc": "1.4.13", "text": "Also shows on keyboard focus, not just mouse hover" },
+        { "sc": "1.4.13", "text": "Closes with Escape without the trigger losing focus" },
+        { "sc": "1.4.13", "text": "Stays shown if the pointer moves onto the tooltip itself" },
+        { "sc": "4.1.2", "text": "<code>aria-describedby</code> links the trigger to the text" },
+        { "sc": "1.4.3", "text": "Text contrast checked — often missed, the type is small" }
+      ],
+      "snippet": "<button aria-describedby=\"tip\">Delete</button>\n<span role=\"tooltip\" id=\"tip\" hidden>This action cannot be undone.</span>\n\n['mouseenter','focus'].forEach(ev => trigger.addEventListener(ev, show));\n['mouseleave','blur'].forEach(ev => trigger.addEventListener(ev, hide));\ntrigger.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });",
+      "refs": [
+        { "label": "APG Tooltip", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/" },
+        { "label": "Cauldron Tooltip", "url": "https://cauldron.dequelabs.com/components/Tooltip" }
+      ]
+    },
+    {
+      "id": "alert",
+      "category": "retours",
+      "name": "Alert and notification",
+      "terms": "alert notice notification toast message live region",
+      "description": "An alert interrupts the screen reader; a status waits for a pause. Picking the wrong one either drowns the user or never informs them. The region must exist <em>before</em> anything is written into it.",
+      "checks": [
+        { "sc": "4.1.3", "text": "The live region exists in the DOM before the message is inserted" },
+        { "sc": "4.1.3", "text": "<code>role=\"alert\"</code> reserved for the urgent, <code>role=\"status\"</code> for the rest" },
+        { "sc": "3.3.1", "text": "Input errors are described in text" },
+        { "sc": "2.2.1", "text": "A message that disappears on its own allows enough time, or can be extended" },
+        { "sc": "1.4.1", "text": "The message type is not signalled by colour alone" }
+      ],
+      "snippet": "<!-- Non-urgent: waits for a pause in the reading -->\n<div role=\"status\"></div>          <!-- = aria-live=\"polite\" -->\n\n<!-- Urgent: interrupts immediately -->\n<div role=\"alert\"></div>           <!-- = aria-live=\"assertive\" -->\n\n/* The region must exist in the DOM BEFORE anything is written into it,\n   otherwise many screen readers announce nothing. */\nregion.textContent = 'Audit saved.';",
+      "refs": [
+        { "label": "APG Alert", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/" },
+        { "label": "Cauldron Notice", "url": "https://cauldron.dequelabs.com/components/Notice" },
+        { "label": "Cauldron Toast", "url": "https://cauldron.dequelabs.com/components/Toast" }
+      ]
+    },
+    {
+      "id": "progress",
+      "category": "retours",
+      "name": "Progress bar",
+      "terms": "progress progress bar loader spinner loading indeterminate",
+      "description": "Two distinct cases: <em>determinate</em> progress (the percentage is known) and <em>indeterminate</em> (how long it will take is unknown). The second must never announce a number.",
+      "checks": [
+        { "sc": "4.1.2", "text": "Determinate progress: <code>aria-valuenow</code>, <code>valuemin</code> and <code>valuemax</code>" },
+        { "sc": "4.1.2", "text": "Indeterminate progress: no <code>aria-valuenow</code>, but an <code>aria-valuetext</code>" },
+        { "sc": "4.1.3", "text": "Milestones are announced without spamming on every percent" },
+        { "sc": "2.2.2", "text": "A loading animation longer than 5 s can be paused or respects <code>prefers-reduced-motion</code>" },
+        { "sc": "1.1.1", "text": "A purely decorative spinner is hidden with <code>aria-hidden</code>" }
+      ],
+      "snippet": "<!-- Determinate: the value is known -->\n<div role=\"progressbar\" aria-labelledby=\"lbl\"\n     aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"60\"></div>\n\n<!-- Indeterminate: NO aria-valuenow -->\n<div role=\"progressbar\" aria-labelledby=\"lbl2\"\n     aria-valuetext=\"Loading\"></div>\n\n<!-- Native, often enough -->\n<progress value=\"60\" max=\"100\">60%</progress>",
+      "refs": [
+        { "label": "APG Meter", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/meter/" },
+        { "label": "Cauldron ProgressBar", "url": "https://cauldron.dequelabs.com/components/ProgressBar" },
+        { "label": "Cauldron Loader", "url": "https://cauldron.dequelabs.com/components/Loader" }
+      ]
+    },
+    {
+      "id": "tag",
+      "category": "retours",
+      "name": "Tags and badges",
+      "terms": "tag badge chip impact badge status",
+      "description": "A status badge must never rely on colour alone. A numeric badge (“3” on a bell) needs text that says what it is about.",
+      "checks": [
+        { "sc": "1.4.1", "text": "The status is carried by text or a symbol, not colour alone" },
+        { "sc": "1.4.3", "text": "Contrast of the badge text over its coloured background checked (often borderline)" },
+        { "sc": "4.1.2", "text": "A numeric counter is paired with explicit text" },
+        { "sc": "1.1.1", "text": "A purely decorative badge is hidden from assistive technology" }
+      ],
+      "snippet": "<!-- Status: symbol + text, not colour alone -->\n<span class=\"badge badge-crit\">◆ Critical</span>\n\n<!-- Counter: the number alone means nothing out of context -->\n<button>\n  Notifications\n  <span aria-hidden=\"true\">3</span>\n  <span class=\"visually-hidden\">, 3 unread</span>\n</button>",
+      "refs": [
+        { "label": "Cauldron Tag", "url": "https://cauldron.dequelabs.com/components/Tag" },
+        { "label": "Cauldron ImpactBadge", "url": "https://cauldron.dequelabs.com/components/ImpactBadge" }
+      ]
+    },
+    {
+      "id": "table",
+      "category": "donnees",
+      "name": "Data table",
+      "terms": "table data sort sortable responsive scope caption",
+      "description": "A correct <code>&lt;caption&gt;</code> and <code>&lt;th scope&gt;</code> are enough to make most tables accessible. Sorting adds <code>aria-sort</code> and an announcement of the result.",
+      "checks": [
+        { "sc": "1.3.1", "text": "<code>&lt;caption&gt;</code> describes the table's content" },
+        { "sc": "1.3.1", "text": "<code>scope=\"col\"</code> on column headers, <code>scope=\"row\"</code> on row headers" },
+        { "sc": "4.1.2", "text": "Sorting is triggered by a <code>&lt;button&gt;</code> inside the <code>&lt;th&gt;</code>" },
+        { "sc": "4.1.2", "text": "<code>aria-sort</code> on a single header at a time" },
+        { "sc": "4.1.3", "text": "The sort result is announced by a <code>role=\"status\"</code> region" },
+        { "sc": "1.3.1", "text": "No merged cells without explicit <code>headers</code>/<code>id</code>" },
+        { "sc": "1.4.10", "text": "In the responsive version, the header/data relationship stays perceivable at 320 px" }
+      ],
+      "snippet": "<table>\n  <caption>Violations per audited page</caption>\n  <thead>\n    <tr><th scope=\"col\" aria-sort=\"ascending\">\n      <button>Page</button>\n    </th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope=\"row\">Home</th><td>3</td></tr>\n  </tbody>\n</table>\n\n/* A single header carries aria-sort at a time */\nth.setAttribute('aria-sort', asc ? 'ascending' : 'descending');\nstatus.textContent = 'Sorted by Page, ascending order.';",
+      "refs": [
+        { "label": "APG Table", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/" },
+        { "label": "Cauldron Table", "url": "https://cauldron.dequelabs.com/components/Table" }
+      ]
+    },
+    {
+      "id": "tree",
+      "category": "donnees",
+      "name": "Tree view",
+      "terms": "tree treeview folder hierarchy",
+      "description": "Arrow-key navigation: Up/Down move focus, Right expands or enters, Left collapses or moves up, Enter selects.",
+      "checks": [
+        { "sc": "1.3.1", "text": "<code>tree</code> / <code>treeitem</code> / <code>group</code> reflect the real hierarchy" },
+        { "sc": "4.1.2", "text": "<code>aria-expanded</code> present and up to date on collapsible nodes" },
+        { "sc": "2.1.1", "text": "All four arrow keys work per the APG model" },
+        { "sc": "2.4.3", "text": "A single node has <code>tabindex=\"0\"</code> (roving tabindex)" },
+        { "sc": "4.1.2", "text": "<code>aria-selected</code> reflects the current selection" }
+      ],
+      "snippet": "<ul role=\"tree\">\n  <li role=\"treeitem\" aria-expanded=\"true\" tabindex=\"0\">Folder\n    <ul role=\"group\">\n      <li role=\"treeitem\" tabindex=\"-1\">File</li>\n    </ul>\n  </li>\n</ul>\n\nitem.addEventListener('keydown', e => {\n  if (e.key === 'ArrowRight') expandable ? expand() : focusFirstChild();\n  if (e.key === 'ArrowLeft')  expanded   ? collapse() : focusParent();\n});",
+      "refs": [
+        { "label": "APG Tree View", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/" },
+        { "label": "Cauldron TreeView", "url": "https://cauldron.dequelabs.com/components/TreeView" }
+      ]
+    },
+    {
+      "id": "carousel",
+      "category": "donnees",
+      "name": "Carousel",
+      "terms": "carousel slider slideshow rotation",
+      "description": "The most often badly built component on the web. First rule: if it scrolls on its own, it needs a visible pause button, reachable before the carousel.",
+      "checks": [
+        { "sc": "2.2.2", "text": "A pause button is mandatory if scrolling is automatic and lasts more than 5 s" },
+        { "sc": "2.1.1", "text": "Previous/next buttons reachable and operable with the keyboard" },
+        { "sc": "4.1.2", "text": "<code>aria-roledescription</code> names the component and each slide" },
+        { "sc": "2.4.3", "text": "Hidden slides are not in the tab order" },
+        { "sc": "4.1.3", "text": "The slide change is announced when the user triggers it" },
+        { "sc": "2.3.3", "text": "The animation respects <code>prefers-reduced-motion</code>" }
+      ],
+      "snippet": "<div aria-roledescription=\"carousel\" aria-label=\"Projects\">\n  <button aria-pressed=\"false\">Pause</button>\n  <div aria-live=\"polite\">\n    <div role=\"group\" aria-roledescription=\"slide\"\n         aria-label=\"1 of 3\">…</div>\n  </div>\n</div>\n\n/* Auto-scroll: aria-live=\"off\" while it runs,\n   \"polite\" as soon as the user takes over. */",
+      "refs": [
+        { "label": "APG Carousel", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/" }
+      ]
+    },
+    {
+      "id": "video",
+      "category": "medias",
+      "name": "Video player",
+      "terms": "video player captions subtitles audio description",
+      "description": "The native controls of <code>&lt;video controls&gt;</code> are already keyboard- and screen-reader-accessible in every modern browser. The video below is bundled in the file: it works offline, with no external dependency.",
+      "checks": [
+        { "sc": "1.2.2", "text": "Synchronised captions for any prerecorded content with speech" },
+        { "sc": "1.2.5", "text": "Audio description if essential visual information is not spoken" },
+        { "sc": "1.2.1", "text": "A text transcript available — the only solution for deafblind people" },
+        { "sc": "2.1.1", "text": "All controls operable with the keyboard" },
+        { "sc": "1.4.2", "text": "No automatic audio playback beyond 3 s without immediate control" },
+        { "sc": "2.2.2", "text": "Moving content can be paused" }
+      ],
+      "snippet": "<video controls>\n  <source src=\"video.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\"     srclang=\"en\" label=\"English\" default\n         src=\"captions-en.vtt\">\n  <track kind=\"descriptions\" srclang=\"en\"\n         src=\"description-en.vtt\">\n  Fallback text.\n</video>\n\n<!-- Custom player required by the design system? Then:\n     - play/pause = real <button> with an updated aria-label\n     - progress = input[type=range] or a full role=\"slider\"\n     - no audible autoplay beyond 3 s -->",
+      "refs": [
+        { "label": "W3C Media Accessibility", "url": "https://www.w3.org/WAI/media/av/" },
+        { "label": "Able Player", "url": "https://ableplayer.github.io/ableplayer/" }
+      ]
+    },
+    {
+      "id": "audio",
+      "category": "medias",
+      "name": "Audio player",
+      "terms": "audio player transcript podcast",
+      "description": "For real audio content, <code>&lt;audio controls&gt;</code> is still the best choice. This example illustrates the ARIA pattern of a custom control, with a sound generated locally (no external file).",
+      "checks": [
+        { "sc": "1.2.1", "text": "A text transcript for any prerecorded audio content" },
+        { "sc": "2.1.1", "text": "Play/pause operable with the keyboard, state exposed with <code>aria-pressed</code>" },
+        { "sc": "4.1.3", "text": "The state change is announced (<code>role=\"status\"</code> region)" },
+        { "sc": "1.4.2", "text": "No automatic playback on load, or immediate control to stop it" },
+        { "sc": "1.4.1", "text": "The state is not signalled by colour alone" }
+      ],
+      "snippet": "<button id=\"toggle\" aria-pressed=\"false\">▶ Play</button>\n<div role=\"status\" class=\"visually-hidden\" id=\"status\"></div>\n\ntoggle.addEventListener('click', () => {\n  const playing = toggle.getAttribute('aria-pressed') === 'true';\n  toggle.setAttribute('aria-pressed', String(!playing));\n  toggle.textContent = playing ? '▶ Play' : '⏸ Pause';\n  status.textContent = playing ? 'Paused' : 'Playing';\n});\n\n<!-- Real audio file: prefer <audio controls>\n     and provide a transcript (WCAG 1.2.1). -->",
+      "refs": [
+        { "label": "W3C Media Accessibility", "url": "https://www.w3.org/WAI/media/av/" }
+      ]
+    }
+  ],
+  "demoStrings": {
+    "tfRequired": "The email address is required: enter it to continue.",
+    "tfInvalid": "Invalid email address: the “@” character is missing.",
+    "comboAvailable": "{n} result available|{n} results available",
+    "searchFound": "{n} result found.|{n} results found.",
+    "alertSaved": "● Audit saved at {time}.",
+    "alertFailed": "◆ Save failed: check your connection.",
+    "sortedAsc": "Sorted by {col}, ascending order.",
+    "sortedDesc": "Sorted by {col}, descending order.",
+    "carPause": "⏸ Pause",
+    "carResume": "▶ Resume",
+    "audioPause": "⏸ Pause",
+    "audioPlay": "▶ Play the test sound",
+    "audioPlaying": "Playing",
+    "audioStopped": "Paused",
+    "audioUnavailable": "Web Audio is not available in this browser.",
+    "timeLocale": "en-CA"
+  },
+  "demos": {
+    "skiplink": "<p style=\"font-size:.9rem;color:var(--muted);margin:0 0 12px;\">Place focus in the area below, then press Tab:</p><div style=\"position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:8px;padding:16px;min-height:80px;\"><a href=\"#demo-skip-target\" class=\"demo-skiplink\">Skip to content</a><button type=\"button\" class=\"demo-btn secondary\">Navigation link 1</button> <button type=\"button\" class=\"demo-btn secondary\">Navigation link 2</button><p id=\"demo-skip-target\" tabindex=\"-1\" style=\"margin-top:14px;font-size:.9rem;\">Main content reached.</p></div>",
+    "tabs": "<div role=\"tablist\" aria-label=\"Training modules\" class=\"tablist\"><button role=\"tab\" id=\"tab1-1\" aria-selected=\"true\" aria-controls=\"tp1-1\" tabindex=\"0\">Module 1</button><button role=\"tab\" id=\"tab1-2\" aria-selected=\"false\" aria-controls=\"tp1-2\" tabindex=\"-1\">Module 2</button><button role=\"tab\" id=\"tab1-3\" aria-selected=\"false\" aria-controls=\"tp1-3\" tabindex=\"-1\">Module 3</button></div><div role=\"tabpanel\" id=\"tp1-1\" aria-labelledby=\"tab1-1\" tabindex=\"0\" class=\"tabpanel\">Deque University fundamentals.</div><div role=\"tabpanel\" id=\"tp1-2\" aria-labelledby=\"tab1-2\" tabindex=\"0\" class=\"tabpanel\" hidden>IAAP preparation.</div><div role=\"tabpanel\" id=\"tp1-3\" aria-labelledby=\"tab1-3\" tabindex=\"0\" class=\"tabpanel\" hidden>Exam.</div>",
+    "breadcrumb": "<nav aria-label=\"Breadcrumb\"><ol class=\"breadcrumb\"><li><a href=\"#p-breadcrumb\">Home</a></li><li><a href=\"#p-breadcrumb\">Audits</a></li><li><a href=\"#p-breadcrumb\" aria-current=\"page\">Client A</a></li></ol></nav>",
+    "navtree": "<nav aria-label=\"Site navigation\" class=\"navtree\"><ul><li><a href=\"#p-navtree\">Home</a></li><li><button type=\"button\" class=\"navtree-toggle\" aria-expanded=\"false\" aria-controls=\"nt-sub1\">Services</button><ul id=\"nt-sub1\" hidden><li><a href=\"#p-navtree\">Audits</a></li><li><a href=\"#p-navtree\">Training</a></li></ul></li><li><a href=\"#p-navtree\">Contact</a></li></ul></nav>",
+    "pagination": "<nav aria-label=\"Results pagination\"><ul class=\"pagination\"><li><a href=\"#p-pagination\" aria-label=\"Previous page\">‹</a></li><li><a href=\"#p-pagination\" aria-label=\"Page 1\">1</a></li><li><a href=\"#p-pagination\" aria-current=\"page\" aria-label=\"Page 2, current page\">2</a></li><li><a href=\"#p-pagination\" aria-label=\"Page 3\">3</a></li><li><a href=\"#p-pagination\" aria-label=\"Next page\">›</a></li></ul></nav>",
+    "stepper": "<nav aria-label=\"Audit progress\"><ol class=\"stepper\"><li><span class=\"step-done\" aria-hidden=\"true\">✓</span> Scoping <span class=\"visually-hidden\">(step completed)</span></li><li><span class=\"step-done\" aria-hidden=\"true\">✓</span> Page sample <span class=\"visually-hidden\">(step completed)</span></li><li aria-current=\"step\"><span class=\"step-now\" aria-hidden=\"true\">●</span> Testing <span class=\"visually-hidden\">(current step)</span></li><li><span class=\"step-todo\" aria-hidden=\"true\">○</span> Reporting <span class=\"visually-hidden\">(upcoming step)</span></li></ol></nav>",
+    "accordion": "<div class=\"acc\" id=\"acc1\"><h4 class=\"acc-h\"><button type=\"button\" class=\"acc-trigger\" id=\"acc1-t1\" aria-expanded=\"true\" aria-controls=\"acc1-p1\">What is the CPACC?</button></h4><div id=\"acc1-p1\" class=\"acc-panel\" role=\"region\" aria-labelledby=\"acc1-t1\">An IAAP certification covering the fundamentals: disability, legal standards, assistive technology.</div><h4 class=\"acc-h\"><button type=\"button\" class=\"acc-trigger\" id=\"acc1-t2\" aria-expanded=\"false\" aria-controls=\"acc1-p2\">What is the WAS?</button></h4><div id=\"acc1-p2\" class=\"acc-panel\" role=\"region\" aria-labelledby=\"acc1-t2\" hidden>An IAAP certification focused on technical skills: HTML, CSS, ARIA, JavaScript.</div><h4 class=\"acc-h\"><button type=\"button\" class=\"acc-trigger\" id=\"acc1-t3\" aria-expanded=\"false\" aria-controls=\"acc1-p3\">What is the ADS?</button></h4><div id=\"acc1-p3\" class=\"acc-panel\" role=\"region\" aria-labelledby=\"acc1-t3\" hidden>An IAAP certification oriented toward designing accessible interfaces and content.</div></div>",
+    "disclosure": "<details class=\"demo-details\"><summary>Native &lt;details&gt; / &lt;summary&gt; version</summary><p style=\"margin:10px 0 0;font-size:.9rem;\">No JavaScript. The browser handles the state, the keyboard and the screen-reader announcement.</p></details><div style=\"margin-top:14px;\"><button type=\"button\" class=\"demo-btn secondary\" id=\"disc-btn\" aria-expanded=\"false\" aria-controls=\"disc-panel\">Equivalent ARIA version</button><div id=\"disc-panel\" hidden style=\"margin-top:10px;font-size:.9rem;padding:10px;border:1px solid var(--line-soft);border-radius:6px;\">Useful when the native styling is not enough or the animation must be controlled.</div></div>",
+    "textfield": "<div style=\"max-width:340px;\"><label for=\"tf-mail\" class=\"demo-label\">Email address <span aria-hidden=\"true\">*</span><span class=\"visually-hidden\">(required)</span></label><p id=\"tf-help\" class=\"demo-help\">Expected format: name@domain.com</p><input type=\"email\" id=\"tf-mail\" class=\"demo-input\" required autocomplete=\"email\" aria-describedby=\"tf-help tf-err\" aria-invalid=\"false\"><p id=\"tf-err\" class=\"demo-err\" role=\"alert\"></p><button type=\"button\" class=\"demo-btn secondary\" id=\"tf-check\" style=\"margin-top:10px;\">Validate</button></div>",
+    "checkbox": "<fieldset class=\"demo-fieldset\"><legend>Modules to validate</legend><label class=\"demo-check\"><input type=\"checkbox\" id=\"cb-all\"> All modules</label><div style=\"margin-left:22px;\"><label class=\"demo-check\"><input type=\"checkbox\" class=\"cb-child\"> Module 1</label><label class=\"demo-check\"><input type=\"checkbox\" class=\"cb-child\"> Module 2</label><label class=\"demo-check\"><input type=\"checkbox\" class=\"cb-child\"> Module 3</label></div></fieldset>",
+    "radio": "<fieldset class=\"demo-fieldset\"><legend>Target conformance level</legend><label class=\"demo-check\"><input type=\"radio\" name=\"lvl\" value=\"a\"> Level A</label><label class=\"demo-check\"><input type=\"radio\" name=\"lvl\" value=\"aa\" checked> Level AA</label><label class=\"demo-check\"><input type=\"radio\" name=\"lvl\" value=\"aaa\"> Level AAA</label></fieldset>",
+    "select": "<div style=\"max-width:320px;\"><label for=\"sel-ref\" class=\"demo-label\">Standard applied</label><select id=\"sel-ref\" class=\"demo-input\"><option>RGAA 4.1</option><option selected>WCAG 2.2 AA</option><option>EN 301 549</option></select></div>",
+    "combobox": "<div style=\"max-width:300px;\"><label for=\"combo1-input\" class=\"demo-label\">Choose a standard</label><div style=\"position:relative;\"><input type=\"text\" id=\"combo1-input\" class=\"demo-input\" role=\"combobox\" aria-expanded=\"false\" aria-controls=\"combo1-list\" aria-autocomplete=\"list\" autocomplete=\"off\"><ul id=\"combo1-list\" class=\"combo-list\" role=\"listbox\" aria-label=\"Standards\" hidden><li role=\"option\" id=\"combo1-opt-0\">RGAA</li><li role=\"option\" id=\"combo1-opt-1\">WCAG 2.2</li><li role=\"option\" id=\"combo1-opt-2\">WCAG-EM</li><li role=\"option\" id=\"combo1-opt-3\">EN 301 549</li><li role=\"option\" id=\"combo1-opt-4\">ADA</li></ul></div><div id=\"combo1-status\" role=\"status\" class=\"visually-hidden\"></div></div>",
+    "searchfield": "<div role=\"search\" style=\"max-width:340px;\"><label for=\"sf-q\" class=\"demo-label\">Search an audit</label><div style=\"display:flex;gap:8px;\"><input type=\"search\" id=\"sf-q\" class=\"demo-input\" aria-describedby=\"sf-status\"><button type=\"button\" class=\"demo-btn\" id=\"sf-go\">Search</button></div><p id=\"sf-status\" role=\"status\" class=\"demo-help\"></p></div>",
+    "button": "<div style=\"display:flex;gap:12px;flex-wrap:wrap;align-items:center;\"><button type=\"button\" class=\"demo-btn\">Native button</button><button type=\"button\" class=\"demo-btn secondary\" aria-label=\"Delete client A's audit\"><span aria-hidden=\"true\">🗑</span></button><span style=\"font-size:.82rem;color:var(--muted);\">← icon button: the name comes from <code>aria-label</code></span></div>",
+    "toggle": "<div style=\"display:flex;gap:16px;flex-wrap:wrap;align-items:center;\"><button type=\"button\" class=\"demo-btn secondary toggle-btn\" aria-pressed=\"false\">Dark mode</button><button type=\"button\" class=\"demo-btn secondary switch-btn\" role=\"switch\" aria-checked=\"false\"><span class=\"switch-track\" aria-hidden=\"true\"><span class=\"switch-thumb\"></span></span> Notifications</button></div>",
+    "slider": "<div style=\"max-width:340px;\"><label for=\"sl-1\" class=\"demo-label\">Target conformance rate</label><input type=\"range\" id=\"sl-1\" class=\"demo-range\" min=\"0\" max=\"100\" step=\"5\" value=\"75\" aria-describedby=\"sl-out\"><output id=\"sl-out\" for=\"sl-1\" class=\"demo-help\">75%</output></div>",
+    "dialog": "<button type=\"button\" class=\"demo-btn\" id=\"dialog1-open\">Open the dialog</button><div id=\"dialog1\" class=\"dlg-overlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialog1-title\" hidden><div class=\"dlg-box\"><h4 id=\"dialog1-title\" style=\"margin-top:0;font-family:var(--serif);\">Confirm deletion</h4><p style=\"color:var(--muted);font-size:.9rem;\">Try Tab: focus stays trapped in this box. Escape closes.</p><div style=\"display:flex;gap:10px;justify-content:flex-end;margin-top:18px;\"><button type=\"button\" class=\"demo-btn secondary\" id=\"dialog1-cancel\">Cancel</button><button type=\"button\" class=\"demo-btn\" id=\"dialog1-confirm\">Confirm</button></div></div></div>",
+    "drawer": "<button type=\"button\" class=\"demo-btn\" id=\"drawer-open\">Open the drawer</button><div id=\"drawer1\" class=\"drawer\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"drawer-title\" hidden><h4 id=\"drawer-title\" style=\"margin-top:0;font-family:var(--serif);\">Audit filters</h4><label class=\"demo-check\"><input type=\"checkbox\"> Critical issues</label><label class=\"demo-check\"><input type=\"checkbox\"> Serious issues</label><button type=\"button\" class=\"demo-btn secondary\" id=\"drawer-close\" style=\"margin-top:14px;\">Close</button></div>",
+    "menu": "<div style=\"position:relative;display:inline-block;\"><button type=\"button\" class=\"demo-btn\" id=\"menu1-btn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-controls=\"menu1\">Export ▾</button><ul id=\"menu1\" class=\"menu-list\" role=\"menu\" aria-labelledby=\"menu1-btn\" hidden><li role=\"none\"><button role=\"menuitem\" type=\"button\" tabindex=\"-1\">Export as PDF</button></li><li role=\"none\"><button role=\"menuitem\" type=\"button\" tabindex=\"-1\">Export as Word</button></li><li role=\"none\"><button role=\"menuitem\" type=\"button\" tabindex=\"-1\">Export as Excel</button></li></ul></div>",
+    "tooltip": "<span style=\"position:relative;display:inline-block;\"><button type=\"button\" class=\"demo-btn secondary\" id=\"tt1-trigger\" aria-describedby=\"tt1-bubble\">Delete the audit</button><span role=\"tooltip\" id=\"tt1-bubble\" class=\"tooltip-bubble\" hidden>This action cannot be undone.</span></span>",
+    "alert": "<div style=\"display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;\"><button type=\"button\" class=\"demo-btn secondary\" id=\"al-status\">Trigger a status</button><button type=\"button\" class=\"demo-btn secondary\" id=\"al-alert\">Trigger an alert</button></div><div id=\"al-status-region\" role=\"status\" class=\"notice notice-ok\"></div><div id=\"al-alert-region\" role=\"alert\" class=\"notice notice-err\"></div>",
+    "progress": "<div style=\"max-width:360px;\"><p class=\"demo-label\" id=\"pg-lbl\">Audit progress</p><div class=\"progress\" role=\"progressbar\" aria-labelledby=\"pg-lbl\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"60\" id=\"pg-bounded\"><span class=\"progress-fill\" style=\"width:60%;\"></span></div><p class=\"demo-help\" id=\"pg-val\">60% — 3 of 5 pages</p><p class=\"demo-label\" style=\"margin-top:18px;\" id=\"pg-lbl2\">Loading</p><div class=\"progress\" role=\"progressbar\" aria-labelledby=\"pg-lbl2\" aria-valuetext=\"Loading\"><span class=\"progress-indet\"></span></div></div>",
+    "tag": "<div style=\"display:flex;gap:10px;flex-wrap:wrap;align-items:center;\"><span class=\"badge-demo badge-crit\">◆ Critical</span><span class=\"badge-demo badge-ser\">▲ Serious</span><span class=\"badge-demo badge-ok\">● Conformant</span><button type=\"button\" class=\"demo-btn secondary\">Notifications <span class=\"badge-count\" aria-hidden=\"true\">3</span><span class=\"visually-hidden\">, 3 unread</span></button></div>",
+    "table": "<table class=\"demo-table\" id=\"tbl-sort\"><caption>Violations per audited page</caption><thead><tr><th scope=\"col\"><button type=\"button\" class=\"th-sort\" data-col=\"0\">Page <span class=\"sort-ind\" aria-hidden=\"true\"></span></button></th><th scope=\"col\"><button type=\"button\" class=\"th-sort\" data-col=\"1\">Critical <span class=\"sort-ind\" aria-hidden=\"true\"></span></button></th><th scope=\"col\"><button type=\"button\" class=\"th-sort\" data-col=\"2\">Serious <span class=\"sort-ind\" aria-hidden=\"true\"></span></button></th></tr></thead><tbody><tr><th scope=\"row\">Home</th><td>3</td><td>7</td></tr><tr><th scope=\"row\">Contact</th><td>1</td><td>2</td></tr><tr><th scope=\"row\">Search</th><td>5</td><td>4</td></tr></tbody></table><div id=\"tbl-status\" role=\"status\" class=\"visually-hidden\"></div>",
+    "tree": "<ul role=\"tree\" aria-label=\"File tree\" id=\"tree1\" class=\"treeview\"><li role=\"treeitem\" aria-expanded=\"true\" aria-selected=\"false\" tabindex=\"0\">📁 Vesper Lab<ul role=\"group\"><li role=\"treeitem\" aria-selected=\"false\" tabindex=\"-1\">📄 CV.docx</li><li role=\"treeitem\" aria-expanded=\"false\" aria-selected=\"false\" tabindex=\"-1\">📁 Audits<ul role=\"group\" hidden><li role=\"treeitem\" aria-selected=\"false\" tabindex=\"-1\">📄 Client A.xlsx</li><li role=\"treeitem\" aria-selected=\"false\" tabindex=\"-1\">📄 Client B.xlsx</li></ul></li></ul></li></ul>",
+    "carousel": "<div class=\"carousel\" id=\"car1\" aria-roledescription=\"carousel\" aria-label=\"Vesper Lab projects\"><div style=\"display:flex;gap:8px;margin-bottom:10px;\"><button type=\"button\" class=\"demo-btn secondary\" id=\"car-pause\" aria-pressed=\"false\">⏸ Pause</button><button type=\"button\" class=\"demo-btn secondary\" id=\"car-prev\">‹ Previous</button><button type=\"button\" class=\"demo-btn secondary\" id=\"car-next\">Next ›</button></div><div id=\"car-live\" aria-live=\"polite\" aria-atomic=\"true\"><div class=\"car-slide\" role=\"group\" aria-roledescription=\"slide\" aria-label=\"1 of 3\">Audit of an institutional website</div><div class=\"car-slide\" role=\"group\" aria-roledescription=\"slide\" aria-label=\"2 of 3\" hidden>Product-team training</div><div class=\"car-slide\" role=\"group\" aria-roledescription=\"slide\" aria-label=\"3 of 3\" hidden>Accessibility of a video game</div></div></div>",
+    "video": "<video controls width=\"360\" class=\"demo-video\" preload=\"metadata\"><source src=\"assets/demo-video.mp4\" type=\"video/mp4\"><track kind=\"captions\" srclang=\"fr\" label=\"Français\" default src=\"assets/demo-captions.vtt\">Your browser does not support the video tag.</video><p class=\"demo-help\">Turn captions on with the <strong>CC</strong> button in the native controls.</p>",
+    "audio": "<button type=\"button\" class=\"demo-btn\" id=\"audio1-toggle\" aria-pressed=\"false\">▶ Play the test sound</button><div id=\"audio1-status\" role=\"status\" class=\"visually-hidden\"></div><p class=\"demo-help\">The sound is generated with the Web Audio API: no connection is needed.</p>"
+  }
+}

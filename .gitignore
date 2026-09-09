@@ -1,0 +1,6 @@
+# Matériau de référence (prototype Claudioshop) — non versionné
+prototype/
+
+# macOS
+.DS_Store
+.thumbnail
