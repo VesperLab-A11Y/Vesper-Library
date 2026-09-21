@@ -22,6 +22,10 @@
      i18n — chargement et application
      ============================================================ */
   function detectLang() {
+    // ?lang=fr|en dans l'URL prime sur la préférence enregistrée : permet à un site tiers
+    // (le Toolkit, en anglais) de renvoyer directement vers la bonne langue sans surprise.
+    var urlMatch = /[?&]lang=(fr|en)\b/.exec(location.search);
+    if (urlMatch) return urlMatch[1];
     var saved = lsGet('lang');
     if (saved === 'fr' || saved === 'en') return saved;
     return (navigator.language || '').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
