@@ -2,6 +2,8 @@
   "meta": { "lang": "fr", "dir": "ltr" },
   "ui": {
     "pageTitle": "Bibliothèque d'éléments accessibles",
+    "titleKicker": "Éléments accessibles",
+    "titleH1": "Vesper Library",
     "tagline": "Implémentations fonctionnelles à tester en direct avec un lecteur d'écran, avec le code de référence et les points WCAG à cocher pendant tes audits. 29 composants, hors-ligne.",
     "skipToSearch": "Aller à la recherche",
     "skipToContent": "Aller au contenu",

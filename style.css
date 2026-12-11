@@ -627,7 +627,7 @@ body.report-mode .report-ctl {
    @media print — annexe d'audit
    ============================================================================ */
 @media print {
-  .app-header, .action-bar, .search-bar, .filters, .toc, main, .report-panel { display: none !important; }
+  .vl-header, .vl-title, .app-header, .action-bar, .search-bar, .filters, .toc, main, .report-panel { display: none !important; }
   #print-root { display: block !important; }
   body { background: #fff; color: #000; }
   #print-root h1 { font-size: 20pt; margin: 0 0 12pt; }

@@ -63,6 +63,7 @@
       if (btn) btn.textContent = (lang === 'fr') ? 'English' : 'Français';
       document.title = dict.ui.pageTitle + ' — Vesper Library';
       lsSet('lang', lang);
+      if (window.VesperNav) window.VesperNav.setLang(lang);
     });
   }
 
@@ -96,8 +97,15 @@
       setLang(state.lang === 'fr' ? 'en' : 'fr').catch(function () { setLang('fr'); });
     });
 
+    // La pastille de langue de l'en-tête partagé : on change de langue sans recharger la page.
+    document.addEventListener('vesper-nav:lang', function (e) {
+      e.preventDefault();
+      var u = new URL(location.href); u.searchParams.set('lang', e.detail.lang);
+      history.replaceState(null, '', u.search + u.hash);
+      setLang(e.detail.lang).catch(function () { setLang('fr'); });
+    });
+
     wireSearch();
-    initTheme();
     initReportMode();
   }
 
@@ -1028,25 +1036,7 @@
     });
   }
 
-  /* ============================================================
-     Thème (Système / Sombre / Clair)
-     ============================================================ */
-  function initTheme() {
-    var saved = lsGet('theme');
-    var v = (saved === 'system' || saved === 'dark' || saved === 'light') ? saved : 'dark';
-    state.theme = v;
-    document.documentElement.setAttribute('data-theme', v);
-    var radio = $('input[name="theme"][value="' + v + '"]');
-    if (radio) radio.checked = true;
-    all('input[name="theme"]').forEach(function (r) {
-      r.addEventListener('change', function () {
-        if (!r.checked) return;
-        document.documentElement.setAttribute('data-theme', r.value);
-        state.theme = r.value;
-        lsSet('theme', r.value);
-      });
-    });
-  }
+  /* Le thème (un seul bouton sombre / clair) est géré par l'en-tête partagé : assets/vesper-nav/. */
 
   /* ============================================================
      Mode Rapport

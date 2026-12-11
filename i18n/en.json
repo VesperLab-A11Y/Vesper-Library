@@ -2,6 +2,8 @@
   "meta": { "lang": "en", "dir": "ltr" },
   "ui": {
     "pageTitle": "Library of accessible UI elements",
+    "titleKicker": "Accessible components",
+    "titleH1": "Vesper Library",
     "tagline": "Working implementations you can test live with a screen reader, with reference code and the WCAG points to tick during your audits. 29 components, offline.",
     "skipToSearch": "Skip to search",
     "skipToContent": "Skip to content",
