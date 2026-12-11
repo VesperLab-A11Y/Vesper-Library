@@ -15,7 +15,7 @@
 <body>
 <div class="skip-links">
   <a href="#search" data-i18n="skipToSearch">Aller à la recherche</a>
-  <a href="#main-content" data-i18n="skipToContent">Aller au contenu</a>
+  <a href="#main" data-i18n="skipToContent">Aller au contenu</a>
 </div>
 
 <!-- vesper-nav:start — en-tête partagé, GÉNÉRÉ par ~/Desktop/vesper-nav. Ne pas modifier ici. -->
@@ -61,57 +61,112 @@
 </header>
 <!-- vesper-nav:end -->
 
+<main id="main">
 <div class="vl-title">
   <p class="vl-title__kicker" data-i18n="titleKicker">Éléments accessibles</p>
   <h1 data-i18n="titleH1">Vesper Library</h1>
   <p class="vl-title__lead" data-i18n="tagline">Implémentations fonctionnelles à tester en direct avec un lecteur d'écran.</p>
 </div>
 
-<div class="action-bar">
-  <button type="button" id="report-mode-toggle" aria-pressed="false" data-i18n="reportModeToggle">Mode Rapport</button>
-  <p id="report-mode-live" role="status" class="visually-hidden"></p>
-</div>
-
-<div class="search-bar">
-  <label for="search" class="visually-hidden" data-i18n="searchLabel">Rechercher un composant</label>
-  <input type="search" id="search" aria-describedby="search-hint"
-         data-i18n-attr="placeholder:searchPlaceholder" placeholder="Rechercher un composant…">
-  <p id="search-hint" class="visually-hidden" data-i18n="searchHint">La liste se filtre au fur et à mesure de la saisie.</p>
-  <div id="search-status" role="status" class="visually-hidden"></div>
-</div>
-
-<div class="filters" role="group" aria-labelledby="filters-label">
-  <span id="filters-label" class="visually-hidden" data-i18n="filtersLabel">Filtrer par catégorie</span>
-  <!-- puces injectées par app.js -->
-</div>
-
-<nav class="toc" aria-label="Composants les plus consultés" data-i18n-attr="aria-label:tocLabel"></nav>
-
-<main id="main-content">
-  <p id="noResults" hidden data-i18n="noResults">Aucun composant ne correspond à ta recherche.</p>
-  <!-- blocs de catégorie injectés par app.js -->
-</main>
-
-<section class="report-panel" role="region" aria-labelledby="report-panel-title" hidden>
-  <h2 id="report-panel-title" tabindex="-1" data-i18n="reportPanelTitle">Rapport d'audit</h2>
-  <div class="report-meta">
-    <label for="report-client" data-i18n="reportClient">Client / nom de l'audit</label>
-    <input type="text" id="report-client" autocomplete="off">
-    <label for="report-url" data-i18n="reportUrl">URL du site audité</label>
-    <input type="url" id="report-url" autocomplete="off" placeholder="https://">
+<div class="vl-tabs">
+  <div class="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label:tabsLabel">
+    <button type="button" role="tab" id="tab-table" aria-selected="true" aria-controls="panel-table" data-tab="table" data-i18n="tabComponents">Composants</button>
+    <button type="button" role="tab" id="tab-export" aria-selected="false" aria-controls="panel-export" tabindex="-1" data-tab="export"><span id="tabExportLabel">Export</span></button>
   </div>
-  <p id="report-count" role="status" class="report-count"></p>
-  <div class="report-actions">
-    <button type="button" id="export-json" data-i18n="exportJson">Exporter en JSON</button>
-    <button type="button" id="export-csv" data-i18n="exportCsv">Exporter en CSV</button>
-    <button type="button" id="export-pdf" data-i18n="exportPdf">Exporter en PDF</button>
-    <button type="button" id="report-clear" class="danger" data-i18n="reportClear">Vider / nouvel audit</button>
+</div>
+
+<!-- Composants -->
+<section id="panel-table" class="panel" role="tabpanel" aria-labelledby="tab-table">
+  <h2 class="visually-hidden" data-i18n="tabComponents">Composants</h2>
+  <div class="action-bar">
+    <button type="button" id="report-mode-toggle" aria-pressed="false" data-i18n="reportModeToggle">Mode export</button>
+    <p id="report-mode-live" role="status" class="visually-hidden"></p>
   </div>
-  <div class="report-bridge">
-    <button type="button" id="export-auditor" data-i18n="exportAuditor">Constats → Auditor (JSON)</button>
-    <p class="report-bridge-hint" data-i18n="exportAuditorHint">Un constat par case WCAG cochée. Le JSON est téléchargé et copié dans le presse-papiers : colle-le directement dans le champ d'import de Vesper Auditor, où il reste à vérifier et compléter.</p>
+  <div class="export-banner-wrap"><p class="export-banner" id="exportBanner" role="status" hidden></p></div>
+
+  <div class="search-bar">
+    <label for="search" class="visually-hidden" data-i18n="searchLabel">Rechercher un composant</label>
+    <input type="search" id="search" aria-describedby="search-hint"
+           data-i18n-attr="placeholder:searchPlaceholder" placeholder="Rechercher un composant…">
+    <p id="search-hint" class="visually-hidden" data-i18n="searchHint">La liste se filtre au fur et à mesure de la saisie.</p>
+    <div id="search-status" role="status" class="visually-hidden"></div>
+  </div>
+
+  <div class="filters" role="group" aria-labelledby="filters-label">
+    <span id="filters-label" class="visually-hidden" data-i18n="filtersLabel">Filtrer par catégorie</span>
+    <!-- puces injectées par app.js -->
+  </div>
+
+  <nav class="toc" aria-label="Composants les plus consultés" data-i18n-attr="aria-label:tocLabel"></nav>
+
+  <div id="main-content">
+    <p id="noResults" hidden data-i18n="noResults">Aucun composant ne correspond à votre recherche.</p>
+    <!-- blocs de catégorie injectés par app.js -->
   </div>
 </section>
+
+<!-- Export -->
+<section id="panel-export" class="panel" role="tabpanel" aria-labelledby="tab-export" hidden>
+  <div class="export-layout">
+    <div class="export-recap">
+      <p class="kicker" data-i18n="exportKicker">Sélection en cours</p>
+      <h2 id="exportHeading" tabindex="-1">0</h2>
+      <p class="note" data-i18n="exportRecapNote">Classés par catégorie. La sélection, les zones et les notes restent dans ce navigateur jusqu'à la remise à zéro.</p>
+      <div id="reportPanel"></div>
+      <p id="noSelection" class="empty" data-i18n="noSelection">Aucun composant sélectionné.</p>
+      <p><a href="#" id="backToGlossary" data-i18n="exportAddMore">Ajouter d'autres composants</a></p>
+    </div>
+
+    <form class="export-options" id="exportForm" novalidate>
+      <fieldset>
+        <legend data-i18n="optFormat">Format</legend>
+        <label class="opt"><input type="radio" name="format" value="pdf" checked> <span><strong data-i18n="fmtPdf">PDF balisé</strong> <span class="opt-note" data-i18n="fmtPdfNote">accessible, à imprimer</span></span></label>
+        <label class="opt"><input type="radio" name="format" value="html"> <span><strong data-i18n="fmtHtml">Page HTML</strong> <span class="opt-note" data-i18n="fmtHtmlNote">à partager en ligne</span></span></label>
+        <label class="opt"><input type="radio" name="format" value="csv"> <span><strong data-i18n="fmtCsv">CSV</strong> <span class="opt-note" data-i18n="fmtCsvNote">tableur</span></span></label>
+        <label class="opt"><input type="radio" name="format" value="json"> <span><strong data-i18n="fmtJson">JSON</strong> <span class="opt-note" data-i18n="fmtJsonNote">données brutes</span></span></label>
+        <label class="opt opt--quiet"><input type="radio" name="format" value="auditor"> <span><strong data-i18n="fmtAuditor">Export Auditor</strong> <span class="opt-note" data-i18n="fmtAuditorNote">un constat par case cochée, pour Vesper Auditor</span></span></label>
+        <p class="opt-hint" id="pdfHelp" data-i18n="fmtPdfHelp">PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</p>
+      </fieldset>
+      <fieldset id="contentFieldset">
+        <legend data-i18n="optContent">Contenu de chaque composant</legend>
+        <p class="opt-hint" data-i18n="optContentHint">Le nom et la catégorie sont toujours exportés.</p>
+        <label class="opt"><input type="checkbox" name="inc" value="zone" checked> <span data-i18n="optZone">Zone concernée</span></label>
+        <label class="opt"><input type="checkbox" name="inc" value="note" checked> <span data-i18n="optNote">Note et piste de correction</span></label>
+        <label class="opt"><input type="checkbox" name="inc" value="nonconf" checked> <span data-i18n="optNonconf">Points non satisfaits</span></label>
+        <label class="opt"><input type="checkbox" name="inc" value="description"> <span data-i18n="optDescription">Description du composant</span></label>
+      </fieldset>
+      <fieldset id="langFieldset">
+        <legend data-i18n="optLang">Langue de l'export</legend>
+        <label class="opt"><input type="radio" name="exlang" value="fr" checked> <span>Français</span></label>
+        <label class="opt"><input type="radio" name="exlang" value="en"> <span>English</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="exportTitle" data-i18n="optTitle">Titre du document (facultatif)</label>
+        <input type="text" id="exportTitle" data-i18n-attr="placeholder:optTitlePlaceholder" placeholder="Ex. Annexe d'audit, page Tarifs" autocomplete="off">
+      </div>
+      <button type="submit" class="btn primary" id="exportGoBtn"></button>
+      <div class="reset-zone">
+        <button type="button" class="btn danger" id="resetAllBtn" data-i18n="resetAllBtn">Tout remettre à zéro</button>
+        <p class="note" data-i18n="resetNote">La remise à zéro décoche la sélection, les points WCAG, les zones et les notes, et rétablit les options par défaut. Elle demande une confirmation.</p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- Confirmation de la remise à zéro : <dialog> natif, pas window.confirm -->
+<dialog id="resetDialog" aria-labelledby="resetDialogTitle">
+  <form method="dialog">
+    <h2 id="resetDialogTitle" data-i18n="resetDialogTitle">Tout remettre à zéro ?</h2>
+    <p data-i18n="resetDialogBody">La sélection, les points cochés, les zones et les notes seront effacés.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="resetCancel" data-i18n="resetCancel">Annuler</button>
+      <button type="button" class="btn danger" id="resetConfirm" data-i18n="resetConfirm">Tout remettre à zéro</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toastWrap" aria-live="polite"><span id="toast" hidden></span></div>
 
 <div id="print-root" aria-hidden="true"></div>
 

@@ -32,7 +32,8 @@
   }
 
   function loadDict(lang) {
-    return fetch('i18n/' + lang + '.json').then(function (r) {
+    /* no-cache : le navigateur revalide le dictionnaire, jamais de textes périmés après une mise à jour */
+    return fetch('i18n/' + lang + '.json', { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('i18n ' + lang + ' : ' + r.status);
       return r.json();
     });
@@ -56,6 +57,8 @@
     return loadDict(lang).then(function (dict) {
       state.lang = lang;
       state.dict = dict;
+      state.dicts = state.dicts || {};
+      state.dicts[lang] = dict;
       applyStaticI18n(dict);
       if (typeof renderComponents === 'function') renderComponents();
       document.documentElement.lang = lang;
@@ -439,7 +442,7 @@
       '<li role="treeitem" aria-selected="false" tabindex="-1">📄 Client B.xlsx</li></ul></li></ul></li></ul>',
     carousel:
       '<div class="carousel" id="car1" aria-roledescription="carrousel" aria-label="Projets Vesper Lab">' +
-      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
       '<button type="button" class="demo-btn secondary" id="car-pause" aria-pressed="false">⏸ Pause</button>' +
       '<button type="button" class="demo-btn secondary" id="car-prev">‹ Précédent</button>' +
       '<button type="button" class="demo-btn secondary" id="car-next">Suivant ›</button></div>' +
@@ -1039,60 +1042,146 @@
   /* Le thème (un seul bouton sombre / clair) est géré par l'en-tête partagé : assets/vesper-nav/. */
 
   /* ============================================================
-     Mode Rapport
+     Mode export + onglet Export (même modèle que Vesper Compass)
+     - le mode export affiche, sur chaque fiche, la case « inclure », la zone et la note ;
+     - l'onglet Export récapitule la sélection et propose format, contenu, langue, titre ;
+     - un seul corps de document sert au PDF et à la page HTML.
      ============================================================ */
+  var DEFAULT_OPTS = { format: 'pdf', inc: ['zone', 'note', 'nonconf'], exlang: null, title: '' };
+  state.exportMode = false;
+  state.dicts = {};
+  state.opts = null;
+
   function announceReport(msg) {
     var live = $('#report-mode-live');
     if (live) live.textContent = msg || '';
   }
 
-  function readMeta() { try { return JSON.parse(lsGet('report-meta') || '{}'); } catch (e) { return {}; } }
-  function writeMeta(o) { lsSet('report-meta', JSON.stringify(o)); }
+  var toastEl, toastTimer;
+  function notify(msg) {
+    toastEl = toastEl || $('#toast');
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 5000);
+  }
+
   function readInclude() { try { return JSON.parse(lsGet('report-include') || '{}'); } catch (e) { return {}; } }
   function writeInclude(o) { lsSet('report-include', JSON.stringify(o)); }
   function readFields() { try { return JSON.parse(lsGet('report-fields') || '{}'); } catch (e) { return {}; } }
   function writeFields(o) { lsSet('report-fields', JSON.stringify(o)); }
+  function loadOpts() {
+    var o = {};
+    try { o = JSON.parse(lsGet('export-opts') || '{}'); } catch (e) {}
+    state.opts = Object.assign({}, DEFAULT_OPTS, o);
+    if (!Array.isArray(state.opts.inc)) state.opts.inc = DEFAULT_OPTS.inc.slice();
+  }
+  function persistOpts() { lsSet('export-opts', JSON.stringify(state.opts)); }
 
-  function initReportMode() {
-    var btn = $('#report-mode-toggle');
-    var panel = $('.report-panel');
-    if (!btn || !panel) return;
+  /* Textes de l'interface : {n}, {fmt}, {name}… remplacés. */
+  function ui(key, vars, lang) {
+    var d = (lang && state.dicts[lang]) || state.dict;
+    var s = (d && d.ui[key]) || key;
+    Object.keys(vars || {}).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function uiN(base, n, vars, lang) {
+    var v = Object.assign({ n: n }, vars || {});
+    return ui(base + (n === 1 ? 'One' : 'Many'), v, lang);
+  }
 
-    btn.addEventListener('click', function () {
-      var on = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', String(on));
-      document.body.classList.toggle('report-mode', on);
-      panel.hidden = !on;
-      if (on) {
-        announceReport(state.dict ? state.dict.ui.reportModeOn : '');
-        var t = $('#report-panel-title');
-        if (t) t.focus();
-        updateReportCount();
-      } else {
-        announceReport(state.dict ? state.dict.ui.reportModeOff : '');
-      }
+  function selectedIds() {
+    var inc = readInclude();
+    return Object.keys(inc).filter(function (id) { return inc[id]; });
+  }
+  function exportLang() { return state.opts.exlang || state.lang; }
+  function has(opt) { return state.opts.inc.indexOf(opt) > -1; }
+  function stamp() { return new Date().toISOString().slice(0, 10); }
+  function fmtLabel(f) {
+    return { pdf: ui('fmtPdf'), html: ui('fmtHtml'), csv: 'CSV', json: 'JSON', auditor: ui('fmtAuditorGo') }[f];
+  }
+
+  /* Les libellés WCAG contiennent du <code>…</code> et des entités : texte brut. */
+  function plainText(s) {
+    return String(s)
+      .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&');
+  }
+
+  /* ---------- mode export (bouton + bandeau) ---------- */
+  function setExportMode(on, silent) {
+    state.exportMode = on;
+    document.body.classList.toggle('report-mode', on);
+    renderBanner();
+    if (!silent) announceReport(ui(on ? 'reportModeOn' : 'reportModeOff'));
+  }
+
+  function renderBanner() {
+    var btn = $('#report-mode-toggle'), b = $('#exportBanner');
+    if (!btn || !b || !state.dict) return;
+    btn.setAttribute('aria-pressed', state.exportMode ? 'true' : 'false');
+    btn.textContent = ui(state.exportMode ? 'reportModeToggleOn' : 'reportModeToggle');
+    if (!state.exportMode) { b.hidden = true; b.textContent = ''; return; }
+    var n = selectedIds().length;
+    b.innerHTML = escapeHtml(ui('exportBannerLead') + ' ' + uiN('sel', n)) +
+      (n > 0 ? ' <a href="#panel-export" id="bannerLink">' + escapeHtml(ui('exportBannerLink', { n: n })) + '</a>' : '');
+    b.hidden = false;
+    var link = $('#bannerLink');
+    if (link) link.addEventListener('click', function (e) { e.preventDefault(); setTab('export', true); });
+  }
+
+  /* ---------- onglets (motif ARIA complet) ---------- */
+  var TABS = ['table', 'export'];
+  function setTab(name, focusPanel) {
+    TABS.forEach(function (k) {
+      var on = k === name;
+      $('#panel-' + k).hidden = !on;
+      var tab = $('#tab-' + k);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
     });
+    if (focusPanel) { var h = name === 'export' ? $('#exportHeading') : $('#search'); if (h) h.focus(); }
+  }
 
-    /* champs Client / URL : restauration + persistance */
-    var meta = readMeta();
-    var c = $('#report-client'), u = $('#report-url');
-    if (c) {
-      c.value = meta.client || '';
-      c.addEventListener('input', function () { var m = readMeta(); m.client = c.value; writeMeta(m); });
-    }
-    if (u) {
-      u.value = meta.url || '';
-      u.addEventListener('input', function () { var m = readMeta(); m.url = u.value; writeMeta(m); });
-    }
+  function initTabs() {
+    var tabs = all('.tabs [role="tab"]');
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { setTab(tab.getAttribute('data-tab'), false); });
+      tab.addEventListener('keydown', function (e) {
+        var k = e.key, j = -1;
+        if (k === 'ArrowRight') j = (i + 1) % tabs.length;
+        else if (k === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') j = 0;
+        else if (k === 'End') j = tabs.length - 1;
+        if (j < 0) return;
+        e.preventDefault();
+        setTab(tabs[j].getAttribute('data-tab'), false);
+        tabs[j].focus();
+      });
+    });
+    var back = $('#backToGlossary');
+    if (back) back.addEventListener('click', function (e) {
+      e.preventDefault();
+      setExportMode(true, true);
+      setTab('table', true);
+    });
+  }
 
-    /* boutons d'export + vider */
-    var j = $('#export-json'), cs = $('#export-csv'), p = $('#export-pdf'), cl = $('#report-clear');
-    var ax = $('#export-auditor');
-    if (j) j.addEventListener('click', function () { if (typeof exportJson === 'function') exportJson(); });
-    if (cs) cs.addEventListener('click', function () { if (typeof exportCsv === 'function') exportCsv(); });
-    if (p) p.addEventListener('click', function () { if (typeof exportPdf === 'function') exportPdf(); });
-    if (ax) ax.addEventListener('click', function () { if (typeof exportAuditorFindings === 'function') exportAuditorFindings(); });
-    if (cl) cl.addEventListener('click', function () { if (typeof clearReport === 'function') clearReport(); });
+  /* ---------- sélection ---------- */
+  function setIncluded(id, on) {
+    var inc = readInclude();
+    if (on) inc[id] = true; else delete inc[id];
+    writeInclude(inc);
+    var cb = $('#ri-' + id);
+    if (cb) {
+      cb.checked = on;
+      var box = cb.closest('.report-ctl').querySelector('.report-fields');
+      if (box) box.hidden = !on;
+    }
+    updateReportCount();
   }
 
   function restoreReportCtl() {
@@ -1119,15 +1208,8 @@
       var cb = fs.querySelector('input[type="checkbox"]');
       if (!cb) return;
       var id = cb.id.replace(/^ri-/, '');
-      var box = fs.querySelector('.report-fields');
       var z = fs.querySelector('#rz-' + id), n = fs.querySelector('#rn-' + id);
-      cb.addEventListener('change', function () {
-        var inc = readInclude();
-        if (cb.checked) inc[id] = true; else delete inc[id];
-        writeInclude(inc);
-        if (box) box.hidden = !cb.checked;
-        updateReportCount();
-      });
+      cb.addEventListener('change', function () { setIncluded(id, cb.checked); });
       function saveFields() {
         var f = readFields();
         var cur = f[id] || {};
@@ -1141,39 +1223,121 @@
     });
   }
 
+  /* Appelée à chaque changement de sélection ou de case WCAG. */
   function updateReportCount() {
-    var el = $('#report-count');
-    if (!el || !state.dict) return;
-    var inc = readInclude();
-    var checks = readChecks();
-    var comps = 0, issues = 0;
-    Object.keys(inc).forEach(function (id) {
-      if (!inc[id]) return;
-      comps++;
-      if (checks[id]) issues += Object.keys(checks[id]).length;
-    });
-    el.textContent = state.dict.ui.reportCount
-      .replace('{components}', comps).replace('{issues}', issues);
+    if (!state.dict) return;
+    renderBanner();
+    renderExportPanel();
+    renderTabCount();
   }
 
-  /* ---------- construction du rapport ---------- */
-  function buildReport() {
-    var dict = state.dict;
-    var inc = readInclude();
-    var fields = readFields();
+  function renderTabCount() {
+    var n = selectedIds().length;
+    var l = $('#tabExportLabel');
+    // Un seul texte « Export (3) » : les lecteurs d'écran lisent l'espace avant la parenthèse.
+    if (l) l.textContent = ui('tabExport') + (n > 0 ? ' (' + n + ')' : '');
+  }
+
+  /* ---------- onglet Export : récapitulatif + formulaire ---------- */
+  function renderExportPanel() {
+    var root = $('#reportPanel');
+    if (!root || !state.dict) return;
+    var ids = selectedIds();
+    var n = ids.length;
     var checks = readChecks();
-    var meta = readMeta();
-    var entries = [];
+    root.innerHTML = '';
+    $('#exportHeading').textContent = uiN('exportHead', n);
+    $('#noSelection').hidden = n > 0;
+
+    var order = [], byCat = {};
+    state.dict.components.forEach(function (c) {
+      if (ids.indexOf(c.id) < 0) return;
+      if (!byCat[c.category]) { byCat[c.category] = []; order.push(c.category); }
+      byCat[c.category].push(c);
+    });
+    order.forEach(function (cat) {
+      var section = document.createElement('section');
+      var h3 = document.createElement('h3');
+      h3.textContent = state.dict.categories[cat] || cat;
+      section.appendChild(h3);
+      var box = document.createElement('div');
+      box.className = 'guideline-group';
+      var ul = document.createElement('ul');
+      byCat[cat].forEach(function (c) {
+        var li = document.createElement('li');
+        var count = checks[c.id] ? Object.keys(checks[c.id]).length : 0;
+        li.innerHTML = '<span class="nm">' + escapeHtml(c.name) + '</span>' +
+          (count ? '<span class="pill">' + escapeHtml(uiN('issues', count)) + '</span>' : '');
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'remove-btn';
+        rm.setAttribute('data-id', c.id);
+        rm.setAttribute('aria-label', ui('removeAria', { name: c.name }));
+        rm.innerHTML = '<span aria-hidden="true">×</span>';
+        rm.addEventListener('click', function () { removeFromExport(c.id, c.name); });
+        li.appendChild(rm);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      section.appendChild(box);
+      root.appendChild(section);
+    });
+
+    var go = $('#exportGoBtn');
+    go.textContent = uiN('exportGo', n, { fmt: fmtLabel(state.opts.format) });
+    go.disabled = n === 0;
+    syncExportForm();
+  }
+
+  // Après un retrait, le focus va sur l'élément suivant (ou sur le titre s'il n'en reste plus).
+  function removeFromExport(id, name) {
+    var btns = all('#reportPanel .remove-btn');
+    var idx = btns.map(function (b) { return b.getAttribute('data-id'); }).indexOf(id);
+    var nextId = btns[idx + 1] ? btns[idx + 1].getAttribute('data-id') : (btns[idx - 1] ? btns[idx - 1].getAttribute('data-id') : null);
+    setIncluded(id, false);
+    announceReport(ui('removedFromExport', { name: name }));
+    var target = nextId && $('#reportPanel .remove-btn[data-id="' + nextId + '"]');
+    (target || $('#exportHeading')).focus();
+  }
+
+  function syncExportForm() {
+    var o = state.opts, f = $('#exportForm');
+    all('input[name="format"]', f).forEach(function (r) { r.checked = r.value === o.format; });
+    all('input[name="inc"]', f).forEach(function (c) { c.checked = o.inc.indexOf(c.value) > -1; });
+    all('input[name="exlang"]', f).forEach(function (r) { r.checked = r.value === (o.exlang || state.lang); });
+    var t = $('#exportTitle');
+    if (t && document.activeElement !== t) t.value = o.title || '';
+    $('#pdfHelp').hidden = o.format !== 'pdf';
+    // Export Auditor : le contenu est fixe, seule la langue compte.
+    $('#contentFieldset').hidden = o.format === 'auditor';
+  }
+
+  function readExportForm() {
+    var o = state.opts, f = $('#exportForm');
+    var fm = $('input[name="format"]:checked', f); if (fm) o.format = fm.value;
+    o.inc = all('input[name="inc"]', f).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var lg = $('input[name="exlang"]:checked', f); if (lg) o.exlang = lg.value;
+    o.title = $('#exportTitle').value;
+    persistOpts();
+  }
+
+  /* ---------- données de l'export ---------- */
+  function docTitle(lang) { return (state.opts.title || '').trim() || ui('docDefaultTitle', null, lang); }
+
+  /* Une entrée par composant sélectionné, dans l'ordre du dictionnaire de la langue d'export. */
+  function buildEntries(dict) {
+    var inc = readInclude(), fields = readFields(), checks = readChecks();
+    var out = [];
     dict.components.forEach(function (c) {
       if (!inc[c.id]) return;
-      var nc = [];
       var picked = checks[c.id] || {};
+      var nc = [];
       Object.keys(picked).forEach(function (idx) {
         var ck = c.checks[+idx];
-        if (ck) nc.push({ sc: ck.sc, text: ck.text });
+        if (ck && picked[idx]) nc.push({ sc: ck.sc, text: ck.text });
       });
       var f = fields[c.id] || {};
-      entries.push({
+      out.push({
         id: c.id,
         category: dict.categories[c.category] || c.category,
         name: c.name,
@@ -1183,98 +1347,134 @@
         nonConformities: nc
       });
     });
-    return {
-      generator: 'Vesper Library',
-      client: meta.client || '',
-      url: meta.url || '',
-      date: new Date().toISOString().slice(0, 10),
-      lang: state.lang,
-      entries: entries
-    };
+    return out;
   }
 
-  /* ---------- téléchargement (repris d'Auditor) ---------- */
-  function download(filename, content, mime) {
-    var blob = new Blob([content], { type: mime });
+  function withDict(lang) {
+    if (state.dicts[lang]) return Promise.resolve(state.dicts[lang]);
+    return loadDict(lang).then(function (d) { state.dicts[lang] = d; return d; });
+  }
+
+  /* ---------- corps du document (PDF et page HTML) ---------- */
+  var LIBRARY_URL = 'https://library.vesperlab.dev/';
+  var SITE_URL = { fr: 'https://vesperlab.dev/', en: 'https://vesperlab.dev/en/' };
+  function linked(tpl, label, url) {
+    var parts = tpl.split('{link}');
+    return escapeHtml(parts[0]) + '<a href="' + escapeHtml(url) + '">' + escapeHtml(label) + '</a>' + escapeHtml(parts.slice(1).join(''));
+  }
+  function dateLabel(lang) { return new Date().toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA'); }
+
+  // h1 > h2 catégorie > h3 composant > liste de définitions. Une seule structure sémantique.
+  function docBodyHtml(lang, dict) {
+    var entries = buildEntries(dict);
+    var h = '<h1>' + escapeHtml(docTitle(lang)) + '</h1>';
+    h += '<p class="doc-meta">' + linked(ui('docGenerated', { date: dateLabel(lang), link: '{link}' }, lang), 'Vesper Library', LIBRARY_URL) +
+      ' · ' + escapeHtml(uiN('docCount', entries.length, null, lang)) + '</p>';
+    var lastCat = null;
+    entries.forEach(function (e) {
+      if (e.category !== lastCat) { h += '<h2>' + escapeHtml(e.category) + '</h2>'; lastCat = e.category; }
+      h += '<section class="crit"><h3>' + escapeHtml(e.name) + '</h3><dl>';
+      if (has('zone') && e.zone) h += '<dt>' + escapeHtml(ui('printZone', null, lang)) + '</dt><dd>' + escapeHtml(e.zone) + '</dd>';
+      if (has('note') && e.note) h += '<dt>' + escapeHtml(ui('printNote', null, lang)) + '</dt><dd>' + escapeHtml(e.note) + '</dd>';
+      if (has('description') && e.description) h += '<dt>' + escapeHtml(ui('colDescription', null, lang)) + '</dt><dd>' + e.description + '</dd>';
+      if (has('nonconf') && e.nonConformities.length) {
+        h += '<dt>' + escapeHtml(ui('printNonConf', null, lang)) + '</dt><dd><ul>';
+        e.nonConformities.forEach(function (nc) { h += '<li><strong>' + escapeHtml(nc.sc) + '</strong> : ' + nc.text + '</li>'; });
+        h += '</ul></dd>';
+      }
+      h += '</dl></section>';
+    });
+    h += '<p class="doc-source">' + linked(ui('docSource', { link: '{link}' }, lang), LIBRARY_URL.replace('https://', ''), LIBRARY_URL) + '</p>';
+    h += '<p class="doc-source">' + linked(ui('docToolOf', { link: '{link}' }, lang), 'VesperLab', SITE_URL[lang]) + '</p>';
+    return h;
+  }
+
+  /* ---------- téléchargement ---------- */
+  function download(blob, name) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = filename;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
+  function fileBase(lang) { return 'VesperLab-Library-' + stamp() + '-' + lang.toUpperCase(); }
 
-  function exportFilename(ext) {
-    var date = new Date().toISOString().slice(0, 10);
-    return 'VesperLab-Library-' + date + '-' + state.lang + '.' + ext;
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+
+  function exportCsv(lang, dict) {
+    var entries = buildEntries(dict);
+    var cols = [ui('colCategory', null, lang), ui('colComponent', null, lang)];
+    if (has('zone')) cols.push(ui('colZone', null, lang));
+    if (has('note')) cols.push(ui('colNote', null, lang));
+    if (has('description')) cols.push(ui('colDescription', null, lang));
+    if (has('nonconf')) cols.push(ui('colCriterion', null, lang), ui('pointNotMet', null, lang));
+    var lines = [cols.map(csvCell).join(';')];
+    entries.forEach(function (e) {
+      var base = [e.category, e.name];
+      if (has('zone')) base.push(e.zone);
+      if (has('note')) base.push(e.note);
+      if (has('description')) base.push(plainText(e.description));
+      if (has('nonconf') && e.nonConformities.length) {
+        e.nonConformities.forEach(function (nc) { lines.push(base.concat([nc.sc, plainText(nc.text)]).map(csvCell).join(';')); });
+      } else {
+        lines.push((has('nonconf') ? base.concat(['', '']) : base).map(csvCell).join(';'));
+      }
+    });
+    download(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), fileBase(lang) + '.csv');
+    return entries.length;
   }
 
-  function exportJson() {
-    download(exportFilename('json'), JSON.stringify(buildReport(), null, 2), 'application/json');
+  function exportJson(lang, dict) {
+    var entries = buildEntries(dict).map(function (e) {
+      var o = { id: e.id, category: e.category, name: e.name };
+      if (has('description')) o.description = plainText(e.description);
+      if (has('zone')) o.zone = e.zone;
+      if (has('note')) o.note = e.note;
+      if (has('nonconf')) o.nonConformities = e.nonConformities.map(function (nc) { return { sc: nc.sc, text: plainText(nc.text) }; });
+      return o;
+    });
+    var out = { generator: 'Vesper Library', schema: 1, date: stamp(), lang: lang, title: docTitle(lang), entries: entries };
+    download(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json;charset=utf-8' }), fileBase(lang) + '.json');
+    return entries.length;
   }
 
-  /* ---------- pont vers Vesper Auditor ----------
-     Charge plate, un objet par (composant inclus × case WCAG cochée). Distinct
-     des 3 exports d'annexe : ici Auditor crée un constat par ligne, à vérifier
-     et compléter (severity / impact laissés vides). Voir importSonar() côté
-     Auditor, branche format === 'vesper-library-findings'. */
-  function buildFindings() {
-    var dict = state.dict;
-    var inc = readInclude();
-    var fields = readFields();
-    var checks = readChecks();
-    var meta = readMeta();
+  /* Export Auditor : une ligne par (composant sélectionné × case WCAG cochée), à vérifier
+     et compléter dans Auditor (gravité et impact laissés vides). Format lu par
+     importSonar() côté Auditor, branche format === 'vesper-library-findings'.
+     Le fichier est téléchargé ; la copie presse-papiers est un plus. */
+  function exportAuditor(lang, dict) {
+    var fields = readFields(), checks = readChecks(), inc = readInclude();
     var findings = [];
     dict.components.forEach(function (c) {
       if (!inc[c.id]) return;
-      var f = fields[c.id] || {};
-      var picked = checks[c.id] || {};
-      var zone = c.name + (f.zone ? ' — ' + f.zone : '');
+      var f = fields[c.id] || {}, picked = checks[c.id] || {};
+      var zone = c.name + (f.zone ? ' : ' + f.zone : '');
       Object.keys(picked).forEach(function (idx) {
         var ck = c.checks[+idx];
         if (!ck || !picked[idx]) return;
-        findings.push({
-          zone: zone,
-          sc: ck.sc,
-          problem: plainText(ck.text),
-          fix: f.note || '',
-          severity: '',
-          impact: ''
-        });
+        findings.push({ zone: zone, sc: ck.sc, problem: plainText(ck.text), fix: f.note || '', severity: '', impact: '' });
       });
     });
-    return {
-      generator: 'Vesper Library',
-      format: 'vesper-library-findings',
-      lang: state.lang,
-      client: meta.client || '',
-      url: meta.url || '',
-      date: new Date().toISOString().slice(0, 10),
-      findings: findings
-    };
+    var payload = { generator: 'Vesper Library', format: 'vesper-library-findings', lang: lang,
+      client: '', url: '', date: stamp(), findings: findings };
+    var json = JSON.stringify(payload, null, 2);
+    download(new Blob([json], { type: 'application/json' }), 'VesperLab-Library-constats-' + stamp() + '-' + lang + '.json');
+    copyText(json).catch(function () {});
+    return findings.length;
   }
 
-  /* Copie presse-papiers, deux niveaux de repli.
-     1. navigator.clipboard.writeText : contexte sécurisé (https, ou localhost) +
-        geste utilisateur + onglet au premier plan. Le cas normal sur GitHub Pages.
-     2. Sinon, ou si (1) échoue : textarea hors écran + execCommand('copy')
-        (vieux navigateurs, file://, permissions restreintes). */
   function copyLegacy(text) {
     return new Promise(function (resolve, reject) {
       try {
         var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '0';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
         var ok = document.execCommand('copy');
         ta.remove();
-        if (ok) { resolve(); } else { reject(new Error('execCommand')); }
+        if (ok) resolve(); else reject(new Error('execCommand'));
       } catch (e) { reject(e); }
     });
   }
@@ -1285,116 +1485,92 @@
     return copyLegacy(text);
   }
 
-  function exportAuditorFindings() {
-    var payload = buildFindings();
-    var u = state.dict ? state.dict.ui : {};
-    if (!payload.findings.length) {
-      announceReport(u.exportAuditorEmpty || '');
-      return;
-    }
-    var json = JSON.stringify(payload, null, 2);
-    var name = 'VesperLab-Library-constats-' + payload.date + '-' + payload.lang + '.json';
-    download(name, json, 'application/json');
-    var done = (u.exportAuditorDone || '{n}').replace('{n}', payload.findings.length);
-    /* Le fichier est toujours téléchargé ; la copie presse-papiers est un plus
-       (coller directement dans le champ d'import d'Auditor). */
-    copyText(json).then(
-      function () { announceReport(done + ' ' + (u.exportAuditorCopied || '')); },
-      function () { announceReport(done + ' ' + (u.exportAuditorCopyFail || '')); }
-    );
+  // Page HTML autonome : titres, lang, styles dans la page, aucune ressource externe.
+  function exportHtml(lang, dict) {
+    var css = 'body{font-family:system-ui,Arial,sans-serif;line-height:1.6;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c1b19;background:#fff}' +
+      'h1{font-family:Georgia,serif;font-size:1.9rem;margin:0 0 .25rem}h2{font-family:Georgia,serif;font-size:1.4rem;margin:2.2rem 0 .5rem;border-bottom:1px solid #b9af9f;padding-bottom:.25rem}' +
+      'h3{font-size:1.1rem;margin:1rem 0 .2rem}.doc-meta,.doc-source{color:#555;font-size:.9rem;margin:.1rem 0}dt{font-weight:700;margin-top:.5rem}dd{margin:0}dd ul{margin:.2rem 0;padding-left:1.2rem}' +
+      'section.crit{border-top:1px solid #ddd;padding-bottom:.4rem}a{color:#2f5d12}code{font-family:ui-monospace,monospace}@media print{body{margin:0}}';
+    var html = '<!DOCTYPE html>\n<html lang="' + lang + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + escapeHtml(docTitle(lang)) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' + docBodyHtml(lang, dict) + '\n</main>\n</body>\n</html>\n';
+    download(new Blob([html], { type: 'text/html;charset=utf-8' }), fileBase(lang) + '.html');
+    return selectedIds().length;
   }
 
-  /* ---------- CSV ---------- */
-  function csvCell(v) {
-    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  }
-
-  function buildCsv() {
-    var rep = buildReport();
-    var cols = ['Client', 'URL', 'Catégorie', 'Composant', 'Zone', 'Note', 'Critère', 'Point non satisfait'];
-    var lines = [cols.map(csvCell).join(';')];
-    rep.entries.forEach(function (e) {
-      if (e.nonConformities.length === 0) {
-        lines.push([rep.client, rep.url, e.category, e.name, e.zone, e.note, '', ''].map(csvCell).join(';'));
-      } else {
-        e.nonConformities.forEach(function (nc) {
-          lines.push([rep.client, rep.url, e.category, e.name, e.zone, e.note, nc.sc, plainText(nc.text)].map(csvCell).join(';'));
-        });
-      }
-    });
-    return '﻿' + lines.join('\r\n');
-  }
-
-  /* Les libellés WCAG contiennent du <code>…</code> et des entités : texte brut pour le CSV. */
-  function plainText(s) {
-    return String(s)
-      .replace(/<[^>]+>/g, '')
-      .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-      .replace(/&amp;/g, '&');
-  }
-
-  function exportCsv() {
-    download(exportFilename('csv'), buildCsv(), 'text/csv;charset=utf-8');
-  }
-
-  /* ---------- PDF (window.print + @media print) ---------- */
-  function renderPrintRoot() {
+  // PDF : on imprime #print-root. Le temps de l'impression, <title> et <html lang> prennent ceux
+  // de l'export pour que le PDF enregistré porte le bon titre et la bonne langue.
+  function exportPdf(lang, dict) {
+    var prevTitle = document.title, prevLang = document.documentElement.lang;
     var root = $('#print-root');
-    if (!root || !state.dict) return;
-    var u = state.dict.ui;
-    var rep = buildReport();
-    var html = '<h1>' + escapeHtml(u.printAnnexTitle) + '</h1>' +
-      '<p class="print-ident">' +
-      '<strong>' + escapeHtml(u.printClient) + ' :</strong> ' + escapeHtml(rep.client || '—') + '<br>' +
-      '<strong>' + escapeHtml(u.printUrl) + ' :</strong> ' + escapeHtml(rep.url || '—') + '<br>' +
-      '<strong>' + escapeHtml(u.printDate) + ' :</strong> ' + escapeHtml(rep.date) + '</p>';
-    if (rep.entries.length === 0) {
-      html += '<p>' + escapeHtml(u.printNothing) + '</p>';
-    } else {
-      rep.entries.forEach(function (e) {
-        html += '<section class="print-entry">' +
-          '<h2>' + escapeHtml(e.name) + ' <span class="print-cat">(' + escapeHtml(e.category) + ')</span></h2>';
-        if (e.zone) html += '<p><strong>' + escapeHtml(u.printZone) + ' :</strong> ' + escapeHtml(e.zone) + '</p>';
-        if (e.note) html += '<p><strong>' + escapeHtml(u.printNote) + ' :</strong> ' + escapeHtml(e.note) + '</p>';
-        if (e.nonConformities.length) {
-          html += '<h3>' + escapeHtml(u.printNonConf) + '</h3><ul>';
-          e.nonConformities.forEach(function (nc) {
-            html += '<li><strong>' + escapeHtml(nc.sc) + '</strong> — ' + nc.text + '</li>';
-          });
-          html += '</ul>';
-        }
-        html += '</section>';
-      });
+    root.removeAttribute('aria-hidden');
+    root.setAttribute('lang', lang);
+    root.innerHTML = docBodyHtml(lang, dict);
+    document.title = docTitle(lang);
+    document.documentElement.lang = lang;
+    var restored = false;
+    function restore() {
+      if (restored) return; restored = true;
+      document.title = prevTitle; document.documentElement.lang = prevLang;
+      root.innerHTML = '';
+      root.setAttribute('aria-hidden', 'true');
+      ['pointerdown', 'keydown'].forEach(function (e) { document.removeEventListener(e, restore, true); });
     }
-    root.innerHTML = html;
+    // Chrome peut relire le titre après afterprint : on garde titre et langue jusqu'au prochain geste, 60 s au plus.
+    window.addEventListener('afterprint', function () {
+      ['pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, restore, true); });
+    }, { once: true });
+    window.print();
+    setTimeout(restore, 60000);
+    return selectedIds().length;
   }
 
-  function exportPdf() {
-    renderPrintRoot();
-    setTimeout(function () { try { window.print(); } catch (e) {} }, 120);
+  function runExport() {
+    if (!selectedIds().length) return;
+    readExportForm();
+    var f = state.opts.format, lang = exportLang();
+    withDict(lang).then(function (dict) {
+      var n;
+      if (f === 'csv') n = exportCsv(lang, dict);
+      else if (f === 'json') n = exportJson(lang, dict);
+      else if (f === 'html') n = exportHtml(lang, dict);
+      else if (f === 'auditor') n = exportAuditor(lang, dict);
+      else n = exportPdf(lang, dict);
+      if (f === 'pdf') notify(ui('toastPdfHelp'));
+      else if (f === 'auditor') notify(ui('toastAuditor', { n: n }));
+      else notify(ui('toastExported', { fmt: fmtLabel(f), n: n }));
+    }).catch(function () { notify('Export impossible.'); });
   }
 
-  /* ---------- vider / nouvel audit ---------- */
-  function clearReport() {
-    if (!window.confirm(state.dict ? state.dict.ui.reportClearConfirm : 'Vider le rapport ?')) return;
+  /* ---------- remise à zéro (dialogue natif) ---------- */
+  function resetAll() {
+    lsDel('checks'); lsDel('report-include'); lsDel('report-fields'); lsDel('report-meta'); lsDel('export-opts');
     all('.wcag-list input[type="checkbox"]').forEach(function (cb) {
       cb.checked = false;
       var li = cb.closest('li');
       if (li) li.classList.remove('checked');
     });
-    all('.report-ctl input[type="checkbox"]').forEach(function (cb) { cb.checked = false; });
-    all('.report-fields').forEach(function (box) { box.hidden = true; });
-    all('.report-fields input, .report-fields textarea').forEach(function (el) { el.value = ''; });
-    var c = $('#report-client'), u = $('#report-url');
-    if (c) c.value = '';
-    if (u) u.value = '';
-    lsDel('checks');
-    lsDel('report-include');
-    lsDel('report-fields');
-    lsDel('report-meta');
-    updateReportCount();
-    announceReport(state.dict ? state.dict.ui.reportCleared : '');
+    loadOpts();
+    restoreReportCtl();
+    notify(ui('toastReset'));
+  }
+
+  function initReportMode() {
+    var btn = $('#report-mode-toggle');
+    if (!btn) return;
+    loadOpts();
+    initTabs();
+    btn.addEventListener('click', function () { setExportMode(!state.exportMode); });
+
+    var form = $('#exportForm');
+    form.addEventListener('submit', function (e) { e.preventDefault(); runExport(); });
+    // Le format change le libellé du bouton ; le reste des options est relu à l'export.
+    form.addEventListener('change', function () { readExportForm(); renderExportPanel(); });
+    $('#exportTitle').addEventListener('input', function () { state.opts.title = this.value; persistOpts(); });
+
+    var dlg = $('#resetDialog');
+    $('#resetAllBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else if (window.confirm(ui('resetDialogTitle'))) resetAll(); });
+    $('#resetCancel').addEventListener('click', function () { dlg.close(); $('#resetAllBtn').focus(); });
+    $('#resetConfirm').addEventListener('click', function () { dlg.close(); resetAll(); $('#exportHeading').focus(); });
   }
 
   /* Les tâches suivantes ajoutent leurs sections ICI, avant la parenthèse fermante. */
