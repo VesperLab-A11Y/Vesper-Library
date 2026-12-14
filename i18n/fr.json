@@ -54,7 +54,7 @@
     "printNonConf": "Points non satisfaits",
     "printNothing": "Aucun composant coché.",
     "exportAuditor": "Constats → Auditor (JSON)",
-    "exportAuditorHint": "Un constat par case WCAG cochée. Le JSON est téléchargé et copié dans le presse-papiers : colle-le directement dans le champ d'import de Vesper Auditor, où il reste à vérifier et compléter.",
+    "exportAuditorHint": "Un constat par case WCAG cochée. Le JSON est téléchargé et copié dans le presse-papiers : collez-le directement dans le champ d'import de Vesper Auditor, où il reste à vérifier et compléter.",
     "exportAuditorDone": "{n} constat(s) exporté(s) pour Vesper Auditor.",
     "exportAuditorCopied": "JSON aussi copié dans le presse-papiers.",
     "exportAuditorCopyFail": "Copie presse-papiers indisponible ici : utilisez le fichier téléchargé.",
@@ -143,7 +143,7 @@
       "category": "navigation",
       "name": "Lien d'évitement",
       "terms": "skiplink lien evitement skip to content saut",
-      "description": "Premier élément focusable de la page, invisible jusqu'à ce qu'il reçoive le focus. Permet de sauter les blocs répétés. Celui de cette page en est un exemple vivant : appuie sur Tab depuis le tout début du document.",
+      "description": "Premier élément focusable de la page, invisible jusqu'à ce qu'il reçoive le focus. Permet de sauter les blocs répétés. Celui de cette page en est un exemple vivant : appuyez sur Tab depuis le tout début du document.",
       "checks": [
         { "sc": "2.4.1", "text": "Un mécanisme permet de contourner les blocs de contenu répétés" },
         { "sc": "2.4.3", "text": "Le lien est le premier élément focusable du document" },
@@ -346,7 +346,7 @@
       "category": "formulaires",
       "name": "Liste de sélection",
       "terms": "select listbox liste deroulante option",
-      "description": "Le <code>&lt;select&gt;</code> natif est accessible, connu de tous et gère seul le clavier, le tactile et les lecteurs d'écran. Ne le remplace par un <code>listbox</code> ARIA que si une contrainte visuelle l'impose vraiment.",
+      "description": "Le <code>&lt;select&gt;</code> natif est accessible, connu de tous et gère seul le clavier, le tactile et les lecteurs d'écran. Ne le remplacez par un <code>listbox</code> ARIA que si une contrainte visuelle l'impose vraiment.",
       "checks": [
         { "sc": "3.3.2", "text": "Un <code>&lt;label&gt;</code> relié au <code>&lt;select&gt;</code>" },
         { "sc": "1.3.1", "text": "Regroupements exprimés par <code>&lt;optgroup&gt;</code>, pas par du style" },

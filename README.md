@@ -11,8 +11,12 @@ One self-contained static page, no dependencies, no build step. **Bilingual,
 English and French**: the language switch translates the content, not just the
 interface. Self-hosted fonts, **no third-party requests**.
 
-**Report Mode** adds checkboxes: mark the components and the WCAG points they
-fail on the audited site, then export an audit annex (JSON, CSV, PDF).
+**Export mode** adds checkboxes: tick the components and the WCAG points they
+fail on the audited site, add zones and notes on each card, then open the
+**Export** tab. It lists the selection by category and exports it as JSON, CSV or
+PDF, or as a JSON file of findings to import into Vesper Auditor. The selection
+stays in your browser until you reset it. A `?lang=en` or `?lang=fr` parameter in
+the address sets the language.
 
 ### Deployment
 
@@ -34,7 +38,8 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | Page structure |
 | `style.css` | Vesper Lab V2 design tokens (aligned with vesperlab.dev) + styles + `@media print` |
-| `app.js` | i18n, search/filter, demos, Report Mode, exports, theme, Auditor bridge |
+| `app.js` | i18n, search/filter, demos, export mode and Export tab, exports, Auditor bridge |
+| `assets/vesper-nav/` | Shared header (navigation, language, theme), generated, not edited here |
 | `i18n/fr.json`, `i18n/en.json` | All text (UI, categories, 29 components, demos) |
 | `assets/fonts/` | Noto Serif / Sans / Sans Mono as self-hosted `.woff2` |
 | `assets/wcag-sc-names.json` | `sc → { fr, en }` table of WCAG criterion names, generated from the Vesper Toolkit dataset |
@@ -61,9 +66,13 @@ Page unique, statique, sans dépendance ni étape de build. **Bilingue français
 anglais** : la bascule traduit aussi le contenu, pas seulement l'interface.
 Polices auto-hébergées, **aucune requête tierce**.
 
-Le **Mode Rapport** révèle des cases à cocher : marquer les composants et leurs
-points WCAG non conformes sur le site audité permet d'exporter une annexe
-d'audit (JSON, CSV, PDF).
+Le **mode export** révèle des cases à cocher : coche les composants et leurs
+points WCAG non conformes sur le site audité, ajoute des zones et des notes sur
+chaque fiche, puis ouvre l'onglet **Export**. Il liste la sélection par
+catégorie et l'exporte en JSON, CSV ou PDF, ou en fichier JSON de constats à
+importer dans Vesper Auditor. La sélection reste dans ton navigateur jusqu'à
+sa réinitialisation. Un paramètre `?lang=en` ou `?lang=fr` dans l'adresse fixe
+la langue.
 
 ### Déploiement
 
@@ -85,7 +94,8 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | Structure de la page |
 | `style.css` | Jetons du design system Vesper Lab V2 (alignés sur vesperlab.dev) + styles + `@media print` |
-| `app.js` | i18n, recherche/filtre, démos, Mode Rapport, exports, thème, pont Auditor |
+| `app.js` | i18n, recherche/filtre, démos, mode export et onglet Export, exports, pont Auditor |
+| `assets/vesper-nav/` | En-tête partagé (navigation, langue, thème), généré, non modifié ici |
 | `i18n/fr.json`, `i18n/en.json` | Tous les textes (UI, catégories, 29 composants, démos) |
 | `assets/fonts/` | Noto Serif / Sans / Sans Mono en `.woff2` auto-hébergés |
 | `assets/wcag-sc-names.json` | Table `sc → { fr, en }` des noms de critères WCAG, dérivée du jeu de données Vesper Toolkit |

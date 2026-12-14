@@ -246,7 +246,7 @@
     comboAvailable: "{n} résultat disponible|{n} résultats disponibles",
     searchFound: "{n} résultat trouvé.|{n} résultats trouvés.",
     alertSaved: "● Audit enregistré à {time}.",
-    alertFailed: "◆ Échec de l’enregistrement : vérifie ta connexion.",
+    alertFailed: "◆ Échec de l’enregistrement : vérifiez votre connexion.",
     sortedAsc: "Trié par {col}, ordre croissant.",
     sortedDesc: "Trié par {col}, ordre décroissant.",
     carPause: "⏸ Pause",
@@ -278,7 +278,7 @@
 
   var DEMOS = {
     skiplink:
-      '<p style="font-size:.9rem;color:var(--muted);margin:0 0 12px;">Place le focus dans la zone ci-dessous puis appuie sur Tab :</p>' +
+      '<p style="font-size:.9rem;color:var(--muted);margin:0 0 12px;">Placez le focus dans la zone ci-dessous puis appuyez sur Tab :</p>' +
       '<div style="position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:8px;padding:16px;min-height:80px;">' +
       '<a href="#demo-skip-target" class="demo-skiplink">Aller au contenu</a>' +
       '<button type="button" class="demo-btn secondary">Lien de navigation 1</button> ' +
@@ -382,7 +382,7 @@
       '<button type="button" class="demo-btn" id="dialog1-open">Ouvrir le dialogue</button>' +
       '<div id="dialog1" class="dlg-overlay" role="dialog" aria-modal="true" aria-labelledby="dialog1-title" hidden>' +
       '<div class="dlg-box"><h4 id="dialog1-title" style="margin-top:0;font-family:var(--serif);">Confirmer la suppression</h4>' +
-      '<p style="color:var(--muted);font-size:.9rem;">Essaie Tab : le focus reste piégé dans cette boîte. Échap ferme.</p>' +
+      '<p style="color:var(--muted);font-size:.9rem;">Essayez Tab : le focus reste piégé dans cette boîte. Échap ferme.</p>' +
       '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">' +
       '<button type="button" class="demo-btn secondary" id="dialog1-cancel">Annuler</button>' +
       '<button type="button" class="demo-btn" id="dialog1-confirm">Confirmer</button></div></div></div>',
@@ -454,8 +454,8 @@
       '<video controls width="360" class="demo-video" preload="metadata">' +
       '<source src="assets/demo-video.mp4" type="video/mp4">' +
       '<track kind="captions" srclang="fr" label="Français" default src="assets/demo-captions.vtt">' +
-      'Ton navigateur ne prend pas en charge la balise vidéo.</video>' +
-      '<p class="demo-help">Active les sous-titres via le bouton <strong>CC</strong> des contrôles natifs.</p>',
+      'Votre navigateur ne prend pas en charge la balise vidéo.</video>' +
+      '<p class="demo-help">Activez les sous-titres via le bouton <strong>CC</strong> des contrôles natifs.</p>',
     audio:
       '<button type="button" class="demo-btn" id="audio1-toggle" aria-pressed="false">▶ Jouer le son de test</button>' +
       '<div id="audio1-status" role="status" class="visually-hidden"></div>' +
