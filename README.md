@@ -8,7 +8,7 @@ points to verify during an audit. Each point is paired with the name of the
 matching WCAG 2.2 criterion (EN/FR).
 
 One self-contained static page, no dependencies, no build step. **Bilingual,
-English and French**: the language switch translates the content, not just the
+English and French**: the language switch translates the content (code), not just the
 interface. Self-hosted fonts, **no third-party requests**.
 
 **Export mode** adds checkboxes: tick the components and the WCAG points they
@@ -59,16 +59,16 @@ If my work is useful to you, you can
 
 Bibliothèque pédagogique de composants d'interface accessibles. Pour chaque
 composant : une démo à essayer au lecteur d'écran, un snippet de code de
-référence, et la liste des points à vérifier pendant un audit. Sous chaque
+référence, et la liste des points à vérifier. Sous chaque
 point, le nom du critère WCAG 2.2 correspondant (FR/EN).
 
 Page unique, statique, sans dépendance ni étape de build. **Bilingue français /
-anglais** : la bascule traduit aussi le contenu, pas seulement l'interface.
+anglais** : la bascule traduit aussi le contenu (code), pas seulement l'interface.
 Polices auto-hébergées, **aucune requête tierce**.
 
-Le **mode export** révèle des cases à cocher : coche les composants et leurs
-points WCAG non conformes sur le site audité, ajoute des zones et des notes sur
-chaque fiche, puis ouvre l'onglet **Export**. Il liste la sélection par
+Le **mode export** révèle des cases à cocher : cocher les composants et leurs
+points WCAG non conformes, ajouter des zones et des notes sur
+chaque fiche, puis ouvrir l'onglet **Export**. Il liste la sélection par
 catégorie et l'exporte en JSON, CSV ou PDF, ou en fichier JSON de constats à
 importer dans Vesper Auditor. La sélection reste dans ton navigateur jusqu'à
 sa réinitialisation. Un paramètre `?lang=en` ou `?lang=fr` dans l'adresse fixe
