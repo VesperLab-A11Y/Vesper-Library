@@ -64,7 +64,7 @@
       document.documentElement.lang = lang;
       var btn = $('#lang-toggle');
       if (btn) btn.textContent = (lang === 'fr') ? 'English' : 'Français';
-      document.title = dict.ui.pageTitle + ' — Vesper Library';
+      document.title = 'Vesper Library';
       lsSet('lang', lang);
       if (window.VesperNav) window.VesperNav.setLang(lang);
     });
